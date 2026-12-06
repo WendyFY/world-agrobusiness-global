@@ -1,21 +1,32 @@
 import Link from 'next/link'
 import type { ContentBlock, SiteSettings } from '@/lib/types'
 import { ProductGrid } from './ProductGrid'
+import { PromotionsCarousel } from './PromotionsCarousel'
+import type { Product } from '@/lib/types'
 
-type ContentRendererProps = { blocks: ContentBlock[]; settings: SiteSettings }
+type ContentRendererProps = { blocks: ContentBlock[]; settings: SiteSettings; promotionalProducts?: Product[] }
 
-export function ContentRenderer({ blocks, settings }: ContentRendererProps) {
+export function ContentRenderer({ blocks, settings, promotionalProducts }: ContentRendererProps) {
+  let heroRendered = false
   return <>
     {blocks.map((block, index) => {
       const key = block.id ?? `${block.blockType}-${index}`
       if (block.blockType === 'hero') {
         const imageUrl = typeof block.image === 'object' && block.image !== null ? block.image.url : null
-        return <section className="page-hero" key={key}>
-          {block.eyebrow ? <p className="eyebrow">{block.eyebrow}</p> : null}
-          <h1>{block.heading}</h1>
-          {block.lead ? <p className="lead">{block.lead}</p> : null}
-          {imageUrl ? <figure className="page-image"><img src={imageUrl} alt={block.alt ?? ''} /></figure> : null}
-        </section>
+        heroRendered = true
+        return (
+          <>
+            <section className="page-hero" key={key}>
+              {block.eyebrow ? <p className="eyebrow">{block.eyebrow}</p> : null}
+              <h1>{block.heading}</h1>
+              {block.lead ? <p className="lead">{block.lead}</p> : null}
+              {imageUrl ? <figure className="page-image"><img src={imageUrl} alt={block.alt ?? ''} /></figure> : null}
+            </section>
+            {promotionalProducts && promotionalProducts.length > 0 && (
+              <PromotionsCarousel products={promotionalProducts} whatsapp={settings.whatsapp} />
+            )}
+          </>
+        )
       }
       if (block.blockType === 'textSection') {
         return <section className="section-copy" key={key}>

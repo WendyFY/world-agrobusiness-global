@@ -4,9 +4,9 @@ export const Media: CollectionConfig = {
   slug: 'media',
   labels: { singular: 'Média', plural: 'Médias' },
   admin: {
-    disableDuplicate: true,
     group: 'Médias',
   },
+  disableDuplicate: true,
   access: {
     create: ({ req: { user } }) => Boolean(user),
     delete: ({ req: { user } }) => Boolean(user),
@@ -14,7 +14,6 @@ export const Media: CollectionConfig = {
     update: ({ req: { user } }) => Boolean(user),
   },
   upload: {
-    staticURL: '/assets',
     staticDir: 'public/assets',
     imageSizes: [
       {
@@ -38,9 +37,17 @@ export const Media: CollectionConfig = {
     ],
     adminThumbnail: 'thumbnail',
     mimeTypes: ['image/*'],
-    fileSizeLimit: 3_000_000,
   },
   fields: [
+    {
+      name: 'sourceFile',
+      type: 'text',
+      index: true,
+      admin: {
+        description: 'Nom du fichier source d’origine (utilisé pour la déduplication du seed).',
+        readOnly: true,
+      },
+    },
     {
       name: 'alt',
       type: 'text',

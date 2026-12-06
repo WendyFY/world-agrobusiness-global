@@ -122,3 +122,17 @@ button.product-image { display:block; width:100%; padding:0; border:0; cursor:zo
 .promotions-filters span { font-size:13px; color:#5a6d64; }
 .promotions-empty { text-align:center; padding:54px 24px; color:#5a6d64; font-size:16px; }
 @media(max-width:760px) { .promotions-filters { flex-direction:column; align-items:flex-start; } }
+.promotions-carousel-section { padding:32px max(6vw,86px); background:var(--sand); }
+.promotions-carousel-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:24px; }
+.promotions-carousel-header h2 { margin:0; }
+.promotions-carousel { display:flex; gap:20px; overflow:hidden; width:100%; animation:scroll 40s linear infinite; }
+.promotions-carousel.paused { animation-play-state:paused; }
+@keyframes scroll {
+  0% { transform:translateX(0); }
+  100% { transform:translateX(-33.333%); }
+}
+.carousel-card { flex:0 0 300px; }
+@media(max-width:760px) { .promotions-carousel-section { padding:24px; } .carousel-card { flex:0 0 280px; } }
+.nav-promotions { color:#dc2626 !important; font-weight:700; }
+.load-more-container { padding:32px 0; text-align:center; }
+.loading-text { color:#5a6d64; font-size:14px; }

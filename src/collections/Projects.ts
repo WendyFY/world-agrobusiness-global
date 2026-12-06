@@ -42,7 +42,7 @@ export const Projects: CollectionConfig = {
     },
     { name: 'location', type: 'text', label: 'Lieu du projet' },
     { name: 'client', type: 'text', label: 'Client' },
-    { name: 'completionDate', type: 'date', label: 'Date de fin', admin: { dateDisplay: 'date' } },
+    { name: 'completionDate', type: 'date', label: 'Date de fin' },
     { name: 'published', type: 'checkbox', defaultValue: true, required: true },
     { name: 'sortOrder', type: 'number', defaultValue: 0, required: true },
   ],

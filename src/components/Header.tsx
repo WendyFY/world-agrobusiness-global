@@ -25,6 +25,7 @@ export function Header({ pages, settings }: HeaderProps) {
         <Link href="/contact">Contact</Link>
         <Link href="/produits">Produits</Link>
         <Link href="/services">Services</Link>
+        <Link href="/promotions" className="nav-promotions">Promotions</Link>
         <Link className="nav-cta" href={`https://wa.me/${settings.whatsapp.replace(/\D/g, '')}`}>WhatsApp</Link>
       </nav>
     </header>

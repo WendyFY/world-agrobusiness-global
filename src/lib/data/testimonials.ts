@@ -1,8 +1,9 @@
-import payload from 'payload'
+import { getCMS } from '@/lib/payload'
 import type { Testimonial } from '@/payload-types'
 
 export async function getTestimonials(): Promise<Testimonial[]> {
-  const result = await payload.find({
+  const cms = await getCMS()
+  const result = await cms.find({
     collection: 'testimonials',
     where: { published: { equals: true } },
     sort: 'sortOrder',
@@ -12,7 +13,8 @@ export async function getTestimonials(): Promise<Testimonial[]> {
 }
 
 export async function getFeaturedTestimonials(limit: number = 3): Promise<Testimonial[]> {
-  const result = await payload.find({
+  const cms = await getCMS()
+  const result = await cms.find({
     collection: 'testimonials',
     where: { published: { equals: true } },
     sort: 'sortOrder',

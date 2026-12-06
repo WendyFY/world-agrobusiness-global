@@ -172,6 +172,10 @@ export interface User {
 export interface Media {
   id: number;
   /**
+   * Nom du fichier source d’origine (utilisé pour la déduplication du seed).
+   */
+  sourceFile?: string | null;
+  /**
    * Texte alternatif pour l'accessibilité
    */
   alt: string;
@@ -665,6 +669,7 @@ export interface UsersSelect<T extends boolean = true> {
  * via the `definition` "media_select".
  */
 export interface MediaSelect<T extends boolean = true> {
+  sourceFile?: T;
   alt?: T;
   updatedAt?: T;
   createdAt?: T;

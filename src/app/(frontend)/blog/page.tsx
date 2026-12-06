@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import Link from 'next/link'
 import { getBlogPosts, getBlogCategories } from '@/lib/data/blog'
 import { BlogCard } from '@/components/BlogCard'
 

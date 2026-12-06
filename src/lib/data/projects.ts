@@ -1,8 +1,9 @@
-import payload from 'payload'
+import { getCMS } from '@/lib/payload'
 import type { Project, ProjectCategory } from '@/payload-types'
 
 export async function getProjects(): Promise<Project[]> {
-  const result = await payload.find({
+  const cms = await getCMS()
+  const result = await cms.find({
     collection: 'projects',
     where: { published: { equals: true } },
     sort: 'sortOrder',
@@ -12,7 +13,8 @@ export async function getProjects(): Promise<Project[]> {
 }
 
 export async function getProjectBySlug(slug: string): Promise<Project | null> {
-  const result = await payload.find({
+  const cms = await getCMS()
+  const result = await cms.find({
     collection: 'projects',
     where: { slug: { equals: slug }, published: { equals: true } },
     depth: 2,
@@ -21,7 +23,8 @@ export async function getProjectBySlug(slug: string): Promise<Project | null> {
 }
 
 export async function getProjectCategories(): Promise<ProjectCategory[]> {
-  const result = await payload.find({
+  const cms = await getCMS()
+  const result = await cms.find({
     collection: 'project-categories',
     sort: 'sortOrder',
   })
@@ -29,11 +32,19 @@ export async function getProjectCategories(): Promise<ProjectCategory[]> {
 }
 
 export async function getProjectsByCategory(categorySlug: string): Promise<Project[]> {
-  const result = await payload.find({
+  const cms = await getCMS()
+  const categories = await cms.find({
+    collection: 'project-categories',
+    where: { slug: { equals: categorySlug } },
+    limit: 1,
+  })
+  const category = categories.docs[0]
+  if (!category) return []
+  const result = await cms.find({
     collection: 'projects',
     where: {
       published: { equals: true },
-      category: { equals: categorySlug },
+      category: { equals: category.id },
     },
     sort: 'sortOrder',
     depth: 2,

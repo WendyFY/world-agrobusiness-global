@@ -38,7 +38,7 @@ export const Blog: CollectionConfig = {
     },
     { name: 'author', type: 'text', admin: { description: 'Nom de l\'auteur' } },
     { name: 'published', type: 'checkbox', defaultValue: false, required: true },
-    { name: 'publishedAt', type: 'date', admin: { dateDisplay: 'dateTime' } },
+    { name: 'publishedAt', type: 'date' },
     { name: 'metaDescription', type: 'text', admin: { description: 'Description pour le SEO' } },
   ],
 }

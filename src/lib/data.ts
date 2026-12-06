@@ -17,13 +17,13 @@ const defaultSiteSettings: SiteSettings = {
 
 export async function getPageBySlug(slug: string): Promise<SitePage | null> {
   const payload = await getCMS()
-  const result = await payload.find({ collection: 'pages', where: { slug: { equals: slug } }, limit: 1, depth: 0 })
+  const result = await payload.find({ collection: 'pages', where: { slug: { equals: slug } }, limit: 1, depth: 2 })
   return result.docs[0] ?? null
 }
 
 export async function getPages(): Promise<SitePage[]> {
   const payload = await getCMS()
-  const result = await payload.find({ collection: 'pages', sort: 'sortOrder', limit: 100, depth: 0 })
+  const result = await payload.find({ collection: 'pages', sort: 'sortOrder', limit: 100, depth: 2 })
   return result.docs
 }
 
@@ -38,13 +38,13 @@ export async function getProducts(featuredOnly = false): Promise<Product[]> {
 
 export async function getProductCategories(): Promise<ProductCategory[]> {
   const payload = await getCMS()
-  const result = await payload.find({ collection: 'product-categories', where: { published: { equals: true } }, sort: 'sortOrder', limit: 100, depth: 0 })
+  const result = await payload.find({ collection: 'product-categories', where: { published: { equals: true } }, sort: 'sortOrder', limit: 100, depth: 1 })
   return result.docs
 }
 
 export async function getProductCategoryBySlug(slug: string): Promise<ProductCategory | null> {
   const payload = await getCMS()
-  const result = await payload.find({ collection: 'product-categories', where: { and: [{ slug: { equals: slug } }, { published: { equals: true } }] }, limit: 1, depth: 0 })
+  const result = await payload.find({ collection: 'product-categories', where: { and: [{ slug: { equals: slug } }, { published: { equals: true } }] }, limit: 1, depth: 1 })
   return result.docs[0] ?? null
 }
 
@@ -67,13 +67,21 @@ export async function getPromotionalProducts(limit: number = 10): Promise<Produc
 
 export async function getPromotionalProductsByCategory(categorySlug: string): Promise<Product[]> {
   const payload = await getCMS()
+  const categories = await payload.find({
+    collection: 'product-categories',
+    where: { slug: { equals: categorySlug } },
+    limit: 1,
+    depth: 0,
+  })
+  const category = categories.docs[0]
+  if (!category) return []
   const result = await payload.find({
     collection: 'products',
     where: {
       and: [
         { published: { equals: true } },
         { onPromotion: { equals: true } },
-        { category: { equals: categorySlug } },
+        { category: { equals: category.id } },
       ],
     },
     sort: 'sortOrder',
@@ -110,13 +118,13 @@ export async function getProductsByCategory(categoryId: number): Promise<Product
 
 export async function getServices(): Promise<Service[]> {
   const payload = await getCMS()
-  const result = await payload.find({ collection: 'services', where: { published: { equals: true } }, sort: 'sortOrder', limit: 100, depth: 0 })
+  const result = await payload.find({ collection: 'services', where: { published: { equals: true } }, sort: 'sortOrder', limit: 100, depth: 1 })
   return result.docs
 }
 
 export async function getServiceBySlug(slug: string): Promise<Service | null> {
   const payload = await getCMS()
-  const result = await payload.find({ collection: 'services', where: { and: [{ slug: { equals: slug } }, { published: { equals: true } }] }, limit: 1, depth: 0 })
+  const result = await payload.find({ collection: 'services', where: { and: [{ slug: { equals: slug } }, { published: { equals: true } }] }, limit: 1, depth: 1 })
   return result.docs[0] ?? null
 }
 

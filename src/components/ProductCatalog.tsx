@@ -52,7 +52,7 @@ export function ProductCatalog({ products, whatsapp, searchable }: ProductCatalo
         const handleAddToCart = () => {
           if (!firstImageUrl) return
           addToCart({
-            productId: product.id,
+            productId: product.id.toString(),
             name: product.name,
             category: categoryName,
             price: displayPrice,

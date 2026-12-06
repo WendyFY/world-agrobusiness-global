@@ -1,5 +1,6 @@
 import { postgresAdapter } from '@payloadcms/db-postgres'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
+import sharp from 'sharp'
 import { buildConfig } from 'payload'
 import { Products } from './collections/Products'
 import { ProductCategories } from './collections/ProductCategories'
@@ -35,6 +36,12 @@ export default buildConfig({
   collections: [Users, Media, Pages, ProductCategories, Products, Services, BlogCategories, Blog, Testimonials, ProjectCategories, Projects],
   globals: [SiteSettings],
   editor: lexicalEditor(),
+  sharp,
+  upload: {
+    limits: {
+      fileSize: 3_000_000,
+    },
+  },
   secret: secret ?? 'local-development-secret-replace-before-deploy',
   db: postgresAdapter({
     pool: { connectionString: process.env.DATABASE_URL ?? '' },

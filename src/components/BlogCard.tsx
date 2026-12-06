@@ -6,7 +6,8 @@ interface BlogCardProps {
 }
 
 export function BlogCard({ post }: BlogCardProps) {
-  const imageUrl = typeof post.featuredImage === 'object' && post.featuredImage !== null ? post.featuredImage.url : null
+  const featuredImage = typeof post.featuredImage === 'object' && post.featuredImage !== null ? post.featuredImage : null
+  const imageUrl = featuredImage?.url ?? null
   const categoryName = typeof post.category === 'object' && post.category !== null ? post.category.name : 'Blog'
   const categorySlug = typeof post.category === 'object' && post.category !== null ? post.category.slug : 'blog'
   const date = post.publishedAt ? new Date(post.publishedAt).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) : ''
@@ -15,7 +16,7 @@ export function BlogCard({ post }: BlogCardProps) {
     <article className="blog-card">
       {imageUrl && (
         <Link href={`/blog/${post.slug}`} className="blog-card-image">
-          <img src={imageUrl} alt={post.featuredImage?.alt ?? post.title} />
+          <img src={imageUrl} alt={featuredImage?.alt || post.title} />
         </Link>
       )}
       <div className="blog-card-content">
