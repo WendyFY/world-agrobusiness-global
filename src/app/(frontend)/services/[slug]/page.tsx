@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import Image from 'next/image'
 import { notFound } from 'next/navigation'
 import { getServiceBySlug, getSiteSettings } from '@/lib/data'
 
@@ -22,7 +23,7 @@ export default async function ServiceDetailPage({ params }: ServicePageProps) {
       {service.gallery.map((image, index) => {
         const media = typeof image.image === 'object' && image.image !== null ? image.image : null
         if (!media?.url) return null
-        return <figure key={`${image.id ?? image.alt}-${index}`}><img src={media.url} alt={image.alt || media.alt || service.name} /></figure>
+        return <figure key={`${image.id ?? image.alt}-${index}`}><Image src={media.url} alt={image.alt || media.alt || service.name} width={media.width ?? 1000} height={media.height ?? 700} /></figure>
       })}
     </section> : null}
   </>

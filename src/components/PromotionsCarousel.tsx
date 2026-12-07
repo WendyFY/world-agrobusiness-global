@@ -3,6 +3,7 @@
 import { useRef, useState } from 'react'
 import { useCart } from '@/contexts/CartContext'
 import { Plus } from 'lucide-react'
+import Image from 'next/image'
 import type { Product } from '@/lib/types'
 
 interface PromotionsCarouselProps {
@@ -60,7 +61,7 @@ export function PromotionsCarousel({ products, whatsapp }: PromotionsCarouselPro
               {isOnPromotion && <span className="promo-badge">PROMO</span>}
               {firstImageUrl ? (
                 <button className="product-image" type="button">
-                  <img src={firstImageUrl} alt={firstImage?.alt ?? ''} />
+                  <Image src={firstImageUrl} alt={firstImage?.alt ?? ''} fill sizes="300px" />
                 </button>
               ) : (
                 <div className="product-image product-image-empty" />

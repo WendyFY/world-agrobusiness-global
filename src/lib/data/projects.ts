@@ -1,7 +1,8 @@
+import { cache } from 'react'
 import { getCMS } from '@/lib/payload'
 import type { Project, ProjectCategory } from '@/payload-types'
 
-export async function getProjects(): Promise<Project[]> {
+export const getProjects = cache(async (): Promise<Project[]> => {
   const cms = await getCMS()
   const result = await cms.find({
     collection: 'projects',
@@ -10,9 +11,9 @@ export async function getProjects(): Promise<Project[]> {
     depth: 2,
   })
   return result.docs
-}
+})
 
-export async function getProjectBySlug(slug: string): Promise<Project | null> {
+export const getProjectBySlug = cache(async (slug: string): Promise<Project | null> => {
   const cms = await getCMS()
   const result = await cms.find({
     collection: 'projects',
@@ -20,18 +21,18 @@ export async function getProjectBySlug(slug: string): Promise<Project | null> {
     depth: 2,
   })
   return result.docs[0] ?? null
-}
+})
 
-export async function getProjectCategories(): Promise<ProjectCategory[]> {
+export const getProjectCategories = cache(async (): Promise<ProjectCategory[]> => {
   const cms = await getCMS()
   const result = await cms.find({
     collection: 'project-categories',
     sort: 'sortOrder',
   })
   return result.docs
-}
+})
 
-export async function getProjectsByCategory(categorySlug: string): Promise<Project[]> {
+export const getProjectsByCategory = cache(async (categorySlug: string): Promise<Project[]> => {
   const cms = await getCMS()
   const categories = await cms.find({
     collection: 'project-categories',
@@ -50,4 +51,4 @@ export async function getProjectsByCategory(categorySlug: string): Promise<Proje
     depth: 2,
   })
   return result.docs
-}
+})

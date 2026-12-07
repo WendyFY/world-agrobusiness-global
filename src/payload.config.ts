@@ -2,7 +2,12 @@ import { postgresAdapter } from '@payloadcms/db-postgres'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
 import sharp from 'sharp'
 import { buildConfig } from 'payload'
+import { nodemailerAdapter } from '@payloadcms/email-nodemailer'
 import { Products } from './collections/Products'
+import { Orders } from './collections/Orders'
+import { ContactMessages } from './collections/ContactMessages'
+import { PromoCodes } from './collections/PromoCodes'
+import { NewsletterSubscribers } from './collections/NewsletterSubscribers'
 import { ProductCategories } from './collections/ProductCategories'
 import { Services } from './collections/Services'
 import { Pages } from './collections/Pages'
@@ -33,7 +38,7 @@ export default buildConfig({
       },
     },
   },
-  collections: [Users, Media, Pages, ProductCategories, Products, Services, BlogCategories, Blog, Testimonials, ProjectCategories, Projects],
+  collections: [Users, Media, Pages, ProductCategories, Products, Services, BlogCategories, Blog, Testimonials, ProjectCategories, Projects, Orders, ContactMessages, PromoCodes, NewsletterSubscribers],
   globals: [SiteSettings],
   editor: lexicalEditor(),
   sharp,
@@ -48,5 +53,19 @@ export default buildConfig({
     push: process.env.NODE_ENV !== 'production',
     migrationDir: 'src/migrations',
   }),
+  email: process.env.SMTP_HOST
+    ? nodemailerAdapter({
+        defaultFromAddress: process.env.SMTP_FROM || process.env.SMTP_USER || 'noreply@worldagrobusiness.com',
+        defaultFromName: 'World Agrobusiness',
+        transportOptions: {
+          host: process.env.SMTP_HOST,
+          port: Number(process.env.SMTP_PORT || 587),
+          secure: process.env.SMTP_SECURE === 'true',
+          auth: process.env.SMTP_USER
+            ? { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS }
+            : undefined,
+        },
+      })
+    : undefined,
   typescript: { outputFile: 'src/payload-types.ts' },
 })

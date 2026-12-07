@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import Image from 'next/image'
 import type { Blog as BlogPost } from '@/payload-types'
 
 interface BlogCardProps {
@@ -16,7 +17,7 @@ export function BlogCard({ post }: BlogCardProps) {
     <article className="blog-card">
       {imageUrl && (
         <Link href={`/blog/${post.slug}`} className="blog-card-image">
-          <img src={imageUrl} alt={featuredImage?.alt || post.title} />
+          <Image src={imageUrl} alt={featuredImage?.alt || post.title} fill sizes="(max-width: 760px) 100vw, 33vw" />
         </Link>
       )}
       <div className="blog-card-content">

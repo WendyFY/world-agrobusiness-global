@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import Image from 'next/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { getBlogPostBySlug } from '@/lib/data/blog'
@@ -41,7 +42,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
         {post.excerpt ? <p className="blog-article-excerpt">{post.excerpt}</p> : null}
         {featuredImage?.url ? (
           <figure className="page-image">
-            <img src={featuredImage.url} alt={featuredImage.alt || post.title} />
+            <Image src={featuredImage.url} alt={featuredImage.alt || post.title} width={featuredImage.width ?? 1200} height={featuredImage.height ?? 700} />
           </figure>
         ) : null}
         <div className="section-copy">

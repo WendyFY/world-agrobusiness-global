@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import type { SitePage, SiteSettings } from '@/lib/types'
+import { NewsletterForm } from '@/components/NewsletterForm'
 
 type FooterProps = { pages: SitePage[]; settings: SiteSettings }
 
@@ -19,6 +20,10 @@ export function Footer({ pages, settings }: FooterProps) {
         <div>
           <p className="footer-title">Navigation</p>
           <div className="footer-links">{pages.map((page) => <Link key={page.id} href={`/${page.slug}`}>{page.title}</Link>)}<Link href="/produits">Produits</Link></div>
+        </div>
+        <div className="footer-contact">
+          <p className="footer-title">Newsletter</p>
+          <NewsletterForm />
         </div>
         <div className="footer-contact">
           <p className="footer-title">Nous joindre</p>

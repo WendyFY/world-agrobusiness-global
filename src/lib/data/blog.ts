@@ -1,7 +1,8 @@
+import { cache } from 'react'
 import { getCMS } from '@/lib/payload'
 import type { Blog as BlogPost, BlogCategory } from '@/payload-types'
 
-export async function getBlogPosts(): Promise<BlogPost[]> {
+export const getBlogPosts = cache(async (): Promise<BlogPost[]> => {
   const cms = await getCMS()
   const result = await cms.find({
     collection: 'blog',
@@ -10,9 +11,9 @@ export async function getBlogPosts(): Promise<BlogPost[]> {
     depth: 2,
   })
   return result.docs
-}
+})
 
-export async function getBlogPostBySlug(slug: string): Promise<BlogPost | null> {
+export const getBlogPostBySlug = cache(async (slug: string): Promise<BlogPost | null> => {
   const cms = await getCMS()
   const result = await cms.find({
     collection: 'blog',
@@ -20,18 +21,18 @@ export async function getBlogPostBySlug(slug: string): Promise<BlogPost | null> 
     depth: 2,
   })
   return result.docs[0] ?? null
-}
+})
 
-export async function getBlogCategories(): Promise<BlogCategory[]> {
+export const getBlogCategories = cache(async (): Promise<BlogCategory[]> => {
   const cms = await getCMS()
   const result = await cms.find({
     collection: 'blog-categories',
     sort: 'sortOrder',
   })
   return result.docs
-}
+})
 
-export async function getBlogCategoryBySlug(slug: string): Promise<BlogCategory | null> {
+export const getBlogCategoryBySlug = cache(async (slug: string): Promise<BlogCategory | null> => {
   const cms = await getCMS()
   const result = await cms.find({
     collection: 'blog-categories',
@@ -39,9 +40,9 @@ export async function getBlogCategoryBySlug(slug: string): Promise<BlogCategory 
     limit: 1,
   })
   return result.docs[0] ?? null
-}
+})
 
-export async function getBlogPostsByCategory(categorySlug: string): Promise<BlogPost[]> {
+export const getBlogPostsByCategory = cache(async (categorySlug: string): Promise<BlogPost[]> => {
   const category = await getBlogCategoryBySlug(categorySlug)
   if (!category) return []
   const cms = await getCMS()
@@ -55,4 +56,4 @@ export async function getBlogPostsByCategory(categorySlug: string): Promise<Blog
     depth: 2,
   })
   return result.docs
-}
+})

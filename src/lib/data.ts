@@ -1,3 +1,4 @@
+import { cache } from 'react'
 import type { Where } from 'payload'
 import { getCMS } from './payload'
 import type { Product, ProductCategory, Service, SitePage, SiteSettings } from './types'
@@ -15,40 +16,46 @@ const defaultSiteSettings: SiteSettings = {
   mapEmbedUrl: defaultMapEmbedUrl,
 }
 
-export async function getPageBySlug(slug: string): Promise<SitePage | null> {
+export const getPageBySlug = cache(async (slug: string): Promise<SitePage | null> => {
   const payload = await getCMS()
   const result = await payload.find({ collection: 'pages', where: { slug: { equals: slug } }, limit: 1, depth: 2 })
   return result.docs[0] ?? null
-}
+})
 
-export async function getPages(): Promise<SitePage[]> {
+export const getPages = cache(async (): Promise<SitePage[]> => {
   const payload = await getCMS()
   const result = await payload.find({ collection: 'pages', sort: 'sortOrder', limit: 100, depth: 2 })
   return result.docs
-}
+})
 
-export async function getProducts(featuredOnly = false): Promise<Product[]> {
+export const getProducts = cache(async (featuredOnly = false): Promise<Product[]> => {
   const payload = await getCMS()
   const where: Where = featuredOnly
     ? { and: [{ published: { equals: true } }, { featuredOnHome: { equals: true } }] }
     : { published: { equals: true } }
   const result = await payload.find({ collection: 'products', where, sort: 'sortOrder', limit: 100, depth: 1 })
   return result.docs
-}
+})
 
-export async function getProductCategories(): Promise<ProductCategory[]> {
+export const getProductBySlug = cache(async (slug: string): Promise<Product | null> => {
+  const payload = await getCMS()
+  const result = await payload.find({ collection: 'products', where: { and: [{ slug: { equals: slug } }, { published: { equals: true } }] }, limit: 1, depth: 1 })
+  return result.docs[0] ?? null
+})
+
+export const getProductCategories = cache(async (): Promise<ProductCategory[]> => {
   const payload = await getCMS()
   const result = await payload.find({ collection: 'product-categories', where: { published: { equals: true } }, sort: 'sortOrder', limit: 100, depth: 1 })
   return result.docs
-}
+})
 
-export async function getProductCategoryBySlug(slug: string): Promise<ProductCategory | null> {
+export const getProductCategoryBySlug = cache(async (slug: string): Promise<ProductCategory | null> => {
   const payload = await getCMS()
   const result = await payload.find({ collection: 'product-categories', where: { and: [{ slug: { equals: slug } }, { published: { equals: true } }] }, limit: 1, depth: 1 })
   return result.docs[0] ?? null
-}
+})
 
-export async function getPromotionalProducts(limit: number = 10): Promise<Product[]> {
+export const getPromotionalProducts = cache(async (limit: number = 10): Promise<Product[]> => {
   const payload = await getCMS()
   const result = await payload.find({
     collection: 'products',
@@ -63,9 +70,9 @@ export async function getPromotionalProducts(limit: number = 10): Promise<Produc
     depth: 1,
   })
   return result.docs
-}
+})
 
-export async function getPromotionalProductsByCategory(categorySlug: string): Promise<Product[]> {
+export const getPromotionalProductsByCategory = cache(async (categorySlug: string): Promise<Product[]> => {
   const payload = await getCMS()
   const categories = await payload.find({
     collection: 'product-categories',
@@ -89,9 +96,9 @@ export async function getPromotionalProductsByCategory(categorySlug: string): Pr
     depth: 1,
   })
   return result.docs
-}
+})
 
-export async function getPromotionalProductsByPriceRange(minPrice: number, maxPrice: number): Promise<Product[]> {
+export const getPromotionalProductsByPriceRange = cache(async (minPrice: number, maxPrice: number): Promise<Product[]> => {
   const payload = await getCMS()
   const result = await payload.find({
     collection: 'products',
@@ -108,27 +115,27 @@ export async function getPromotionalProductsByPriceRange(minPrice: number, maxPr
     depth: 1,
   })
   return result.docs
-}
+})
 
-export async function getProductsByCategory(categoryId: number): Promise<Product[]> {
+export const getProductsByCategory = cache(async (categoryId: number): Promise<Product[]> => {
   const payload = await getCMS()
   const result = await payload.find({ collection: 'products', where: { and: [{ published: { equals: true } }, { category: { equals: categoryId } }] }, sort: 'sortOrder', limit: 100, depth: 1 })
   return result.docs
-}
+})
 
-export async function getServices(): Promise<Service[]> {
+export const getServices = cache(async (): Promise<Service[]> => {
   const payload = await getCMS()
   const result = await payload.find({ collection: 'services', where: { published: { equals: true } }, sort: 'sortOrder', limit: 100, depth: 1 })
   return result.docs
-}
+})
 
-export async function getServiceBySlug(slug: string): Promise<Service | null> {
+export const getServiceBySlug = cache(async (slug: string): Promise<Service | null> => {
   const payload = await getCMS()
   const result = await payload.find({ collection: 'services', where: { and: [{ slug: { equals: slug } }, { published: { equals: true } }] }, limit: 1, depth: 1 })
   return result.docs[0] ?? null
-}
+})
 
-export async function getSiteSettings(): Promise<SiteSettings> {
+export const getSiteSettings = cache(async (): Promise<SiteSettings> => {
   const payload = await getCMS()
   const settings = await payload.findGlobal({ slug: 'site-settings' })
   return {
@@ -142,4 +149,4 @@ export async function getSiteSettings(): Promise<SiteSettings> {
     address: settings.address || defaultSiteSettings.address,
     mapEmbedUrl: settings.mapEmbedUrl || defaultSiteSettings.mapEmbedUrl,
   }
-}
+})

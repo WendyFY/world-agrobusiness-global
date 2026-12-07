@@ -1,8 +1,10 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
+import Link from 'next/link'
 import { useCart } from '@/contexts/CartContext'
 import { Plus } from 'lucide-react'
+import Image from 'next/image'
 import type { Product } from '@/lib/types'
 
 type ProductCatalogProps = { products: Product[]; whatsapp: string; searchable: boolean }
@@ -43,6 +45,8 @@ export function ProductCatalog({ products, whatsapp, searchable }: ProductCatalo
         const firstImage = product.gallery?.[0]
         const firstImageUrl = typeof firstImage?.image === 'object' && firstImage.image !== null ? firstImage.image.url : null
         const categoryName = typeof product.category === 'number' ? 'Équipement' : product.category.name
+        const categorySlug = typeof product.category === 'object' && product.category !== null ? product.category.slug : null
+        const productUrl = categorySlug ? `/produits/${categorySlug}/${product.slug}` : null
         const isOnPromotion = product.onPromotion === true
         const promotionalPrice = isOnPromotion && typeof product.promotionalPrice === 'number' ? product.promotionalPrice : null
         const originalPrice = typeof product.price === 'number' ? product.price : null
@@ -64,10 +68,10 @@ export function ProductCatalog({ products, whatsapp, searchable }: ProductCatalo
         
         return <article className={`product-card${isOnPromotion ? ' product-card-promo' : ''}`} key={product.id}>
           {isOnPromotion && <span className="promo-badge">PROMO</span>}
-          {firstImageUrl ? <button className="product-image" type="button" onClick={() => setLightbox({ image: firstImageUrl, alt: firstImage?.alt ?? '' })}><img src={firstImageUrl} alt={firstImage?.alt ?? ''} /></button> : <div className="product-image product-image-empty" />}
+          {firstImageUrl ? <button className="product-image" type="button" onClick={() => setLightbox({ image: firstImageUrl, alt: firstImage?.alt ?? '' })}><Image src={firstImageUrl} alt={firstImage?.alt ?? ''} fill sizes="(max-width: 760px) 100vw, 50vw" /></button> : <div className="product-image product-image-empty" />}
           <div className="product-body">
             <p className="product-type">{categoryName}</p>
-            <h3>{product.name}</h3>
+            <h3>{productUrl ? <Link href={productUrl}>{product.name}</Link> : product.name}</h3>
             {product.description ? <p>{product.description}</p> : null}
             {product.specifications?.length ? <ul>{product.specifications.map((spec, index) => <li key={`${spec.label}-${index}`}>{spec.label} : {spec.value}</li>)}</ul> : null}
             {displayPrice ? (
@@ -91,6 +95,7 @@ export function ProductCatalog({ products, whatsapp, searchable }: ProductCatalo
                 <Plus size={16} />
                 Ajouter au panier
               </button>
+              {productUrl ? <Link className="product-link" href={productUrl}>Voir la fiche produit <span>→</span></Link> : null}
               <a className="product-link" href={`https://wa.me/${whatsappNumber}?text=${message}`}>Demander la disponibilité <span>→</span></a>
             </div>
           </div>
