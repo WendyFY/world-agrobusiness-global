@@ -156,14 +156,34 @@ async function ensureInitialAdmin(payload: Payload): Promise<void> {
     throw new Error('Configurez ensemble ADMIN_EMAIL et ADMIN_PASSWORD pour créer le premier administrateur.')
   }
 
-  const existingUsers = await payload.find({ collection: 'users', limit: 1, overrideAccess: true })
-  if (existingUsers.docs.length > 0) return
-  if (!email || !password) {
-    throw new Error('Aucun administrateur trouvé. Définissez ADMIN_EMAIL et ADMIN_PASSWORD dans .env, puis relancez le seed.')
+  if (email && password) {
+    const configuredAdmin = await payload.find({
+      collection: 'users',
+      where: { email: { equals: email } },
+      limit: 1,
+      overrideAccess: true,
+    })
+
+    if (configuredAdmin.docs[0]) {
+      await payload.update({
+        collection: 'users',
+        id: configuredAdmin.docs[0].id,
+        data: { email, password },
+        overrideAccess: true,
+      })
+      console.info(`Identifiants administrateur synchronisés pour ${email}.`)
+      return
+    }
+
+    await payload.create({ collection: 'users', data: { email, password }, overrideAccess: true })
+    console.info(`Compte administrateur initial créé pour ${email}.`)
+    return
   }
 
-  await payload.create({ collection: 'users', data: { email, password }, overrideAccess: true })
-  console.info(`Compte administrateur initial créé pour ${email}.`)
+  const existingUsers = await payload.find({ collection: 'users', limit: 1, overrideAccess: true })
+  if (existingUsers.docs.length === 0) {
+    throw new Error('Aucun administrateur trouvé. Définissez ADMIN_EMAIL et ADMIN_PASSWORD dans .env, puis relancez le seed.')
+  }
 }
 
 async function main(): Promise<void> {

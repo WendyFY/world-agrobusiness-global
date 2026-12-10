@@ -18,7 +18,7 @@ npm run seed
 npm run dev
 ```
 
-Avant le premier seed sur une base vide, renseigner `ADMIN_EMAIL` et `ADMIN_PASSWORD` dans `.env`. Le seed crée le premier administrateur, puis l’accès à `/admin` se fait par connexion. Les comptes supplémentaires se créent depuis la collection **Administrateurs** du dashboard. Le site public est accessible sur `http://localhost:3000`.
+Renseigner `ADMIN_EMAIL` et `ADMIN_PASSWORD` dans `.env`. Le seed crée le compte correspondant s’il n’existe pas et synchronise son mot de passe à chaque exécution, ce qui permet de rétablir l’accès en corrigeant ces variables puis en relançant `npm run seed`. Les autres comptes restent inchangés. L’accès à `/admin` se fait par connexion. Les comptes supplémentaires se créent depuis la collection **Administrateurs** du dashboard. Le site public est accessible sur `http://localhost:3000`.
 
 Le script `npm run seed` insère ou met à jour les pages, catégories, produits, services et paramètres du site à partir des contenus par défaut. Il peut être relancé sans créer de doublons. Les images sont encodées en Base64 et enregistrées dans les champs PostgreSQL. L’interface d’administration accepte JPEG, PNG, WebP et GIF, jusqu’à 3 Mo par image. La vidéo de présentation reste dans `public/assets`. Le PostgreSQL du fichier Compose écoute en local sur le port `5433`.
 
@@ -40,7 +40,7 @@ Renseigner les variables suivantes dans `.env` :
 - `DATABASE_URL` : chaîne de connexion PostgreSQL
 - `PAYLOAD_SECRET` : secret long et aléatoire pour les sessions Payload
 - `NEXT_PUBLIC_SERVER_URL` : origine du site
-- `ADMIN_EMAIL` et `ADMIN_PASSWORD` : identifiants du premier compte, créés par `npm run seed` si la base ne contient encore aucun administrateur
+- `ADMIN_EMAIL` et `ADMIN_PASSWORD` : identifiants du compte administrateur géré par le seed, créé s’il n’existe pas et synchronisé à chaque seed
 
 Avant une mise en production, définir un `PAYLOAD_SECRET` distinct et persistant, puis utiliser une version de Node.js supportée par Payload. Payload synchronise le schéma automatiquement en développement ; en production, les migrations doivent être générées et exécutées avec les commandes Payload.
 
