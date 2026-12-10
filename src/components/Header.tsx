@@ -37,7 +37,7 @@ export function Header({ pages, settings, categories }: HeaderProps) {
     setMenuOpen(false)
   }
 
-  const navPages = pages.filter((page) => page.slug !== 'a-propos' && page.slug !== 'contact')
+  const navPages = pages.filter((page) => !['a-propos', 'contact', 'services'].includes(page.slug))
 
   return (
     <>
@@ -110,6 +110,7 @@ export function Header({ pages, settings, categories }: HeaderProps) {
           <div className="mkt-nav-inner">
             <Link href="/catalogue">Tous les produits</Link>
             {categories.map((cat) => <Link key={cat.id} href={`/produits/${cat.slug}`}>{cat.name}</Link>)}
+            <Link href="/services">Tous les services</Link>
             {navPages.map((page) => <Link key={page.id} href={routeFor(page.slug)}>{page.title}</Link>)}
             <Link href="/a-propos">À propos</Link>
             <Link href="/contact">Contact</Link>
