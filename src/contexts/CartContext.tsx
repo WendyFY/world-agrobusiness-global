@@ -1,20 +1,14 @@
 'use client'
 
 import { createContext, useContext, useState, useEffect, useCallback } from 'react'
-import type { CartContextType, CartItem, CartState } from '@/lib/types/cart'
+import { trackEvent } from '@/lib/analytics'
+import { computeCartTotals } from '@/lib/commerce'
+import type { CartContextType, CartItem, CartState, AppliedPromo } from '@/lib/types/cart'
 
 const CartContext = createContext<CartContextType | null>(null)
 
 const CART_STORAGE_KEY = 'world-agrobusiness-cart'
-
-function calculateCartTotals(items: CartItem[]): Pick<CartState, 'totalItems' | 'totalAmount'> {
-  const totalItems = items.reduce((sum, item) => sum + item.quantity, 0)
-  const totalAmount = items.reduce((sum, item) => {
-    if (item.price === null) return sum
-    return sum + item.price * item.quantity
-  }, 0)
-  return { totalItems, totalAmount }
-}
+const PROMO_STORAGE_KEY = 'world-agrobusiness-promo'
 
 function loadCartFromStorage(): CartItem[] {
   if (typeof window === 'undefined') return []
@@ -23,6 +17,16 @@ function loadCartFromStorage(): CartItem[] {
     return stored ? JSON.parse(stored) : []
   } catch {
     return []
+  }
+}
+
+function loadPromoFromStorage(): AppliedPromo | null {
+  if (typeof window === 'undefined') return null
+  try {
+    const stored = localStorage.getItem(PROMO_STORAGE_KEY)
+    return stored ? JSON.parse(stored) : null
+  } catch {
+    return null
   }
 }
 
@@ -37,18 +41,46 @@ function saveCartToStorage(items: CartItem[]): void {
 
 export function CartProvider({ children }: { children: React.ReactNode }) {
   const [items, setItems] = useState<CartItem[]>(loadCartFromStorage)
+  const [appliedPromo, setAppliedPromo] = useState<AppliedPromo | null>(loadPromoFromStorage)
   const [isOpen, setIsOpen] = useState(false)
 
+  const totals = computeCartTotals(items, appliedPromo)
   const cart: CartState = {
     items,
-    ...calculateCartTotals(items),
+    totalItems: totals.totalItems,
+    totalAmount: totals.totalAmount,
+    discountAmount: totals.discountAmount,
+    finalAmount: totals.finalAmount,
   }
 
   useEffect(() => {
     saveCartToStorage(items)
   }, [items])
 
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+    try {
+      if (appliedPromo) {
+        localStorage.setItem(PROMO_STORAGE_KEY, JSON.stringify(appliedPromo))
+      } else {
+        localStorage.removeItem(PROMO_STORAGE_KEY)
+      }
+    } catch {
+      // Ignore storage errors
+    }
+  }, [appliedPromo])
+
   const addToCart = useCallback((item: Omit<CartItem, 'quantity'>) => {
+    trackEvent('add_to_cart', {
+      currency: 'XAF',
+      value: item.price ?? 0,
+      items: [{
+        item_id: item.productId,
+        item_name: item.name,
+        price: item.price ?? 0,
+        quantity: 1,
+      }],
+    })
     setItems((prevItems) => {
       const existingIndex = prevItems.findIndex((i) => i.productId === item.productId)
       if (existingIndex >= 0) {
@@ -81,15 +113,25 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   const clearCart = useCallback(() => {
     setItems([])
+    setAppliedPromo(null)
   }, [])
 
-  const generateWhatsAppMessage = useCallback((whatsappNumber: string): string => {
+  const applyPromo = useCallback((promo: AppliedPromo | null) => {
+    setAppliedPromo(promo)
+  }, [])
+
+  const generateWhatsAppMessage = useCallback((whatsappNumber: string, reference?: string | null): string => {
     if (items.length === 0) return ''
 
     const lines: string[] = [
       'Bonjour, je souhaite passer commande pour les équipements suivants :',
       '',
     ]
+
+    if (reference) {
+      lines.push(`Référence commande : ${reference}`)
+      lines.push('')
+    }
 
     items.forEach((item, index) => {
       const priceText = item.price
@@ -103,25 +145,31 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       lines.push('')
     })
 
-    const totalAmount = cart.totalAmount
-    if (totalAmount > 0) {
-      lines.push(`Total estimé : ${totalAmount.toLocaleString('fr-FR')} FCFA`)
+    if (cart.discountAmount > 0) {
+      lines.push(`Sous-total : ${cart.totalAmount.toLocaleString('fr-FR')} FCFA`)
+      lines.push(`Remise${appliedPromo ? ` (${appliedPromo.code})` : ''} : -${cart.discountAmount.toLocaleString('fr-FR')} FCFA`)
+    }
+
+    if (cart.totalAmount > 0) {
+      lines.push(`Total estimé : ${cart.finalAmount.toLocaleString('fr-FR')} FCFA`)
     }
 
     lines.push('')
     lines.push('Merci de me confirmer la disponibilité et les modalités de livraison.')
 
     return encodeURIComponent(lines.join('\n'))
-  }, [items, cart.totalAmount])
+  }, [items, cart.discountAmount, cart.totalAmount, cart.finalAmount, appliedPromo])
 
   return (
     <CartContext.Provider
       value={{
         cart,
+        appliedPromo,
         addToCart,
         removeFromCart,
         updateQuantity,
         clearCart,
+        applyPromo,
         isOpen,
         setIsOpen,
         generateWhatsAppMessage,

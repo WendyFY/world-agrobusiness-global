@@ -1,21 +1,35 @@
 import Link from 'next/link'
+import Image from 'next/image'
+import { Fragment } from 'react'
 import type { ContentBlock, SiteSettings } from '@/lib/types'
 import { ProductGrid } from './ProductGrid'
+import { PromotionsCarousel } from './PromotionsCarousel'
+import { TestimonialsSection } from './TestimonialsSection'
+import { ProjectsSection } from './ProjectsSection'
+import type { Product } from '@/lib/types'
 
-type ContentRendererProps = { blocks: ContentBlock[]; settings: SiteSettings }
+type ContentRendererProps = { blocks: ContentBlock[]; settings: SiteSettings; promotionalProducts?: Product[] }
 
-export function ContentRenderer({ blocks, settings }: ContentRendererProps) {
+export function ContentRenderer({ blocks, settings, promotionalProducts }: ContentRendererProps) {
   return <>
     {blocks.map((block, index) => {
       const key = block.id ?? `${block.blockType}-${index}`
       if (block.blockType === 'hero') {
         const imageUrl = typeof block.image === 'object' && block.image !== null ? block.image.url : null
-        return <section className="page-hero" key={key}>
-          {block.eyebrow ? <p className="eyebrow">{block.eyebrow}</p> : null}
-          <h1>{block.heading}</h1>
-          {block.lead ? <p className="lead">{block.lead}</p> : null}
-          {imageUrl ? <figure className="page-image"><img src={imageUrl} alt={block.alt ?? ''} /></figure> : null}
-        </section>
+        return (
+          <Fragment key={key}>
+            <section className="hero-banner" style={imageUrl ? { backgroundImage: `linear-gradient(115deg, rgba(13,51,35,.92) 0%, rgba(20,83,45,.78) 55%, rgba(28,107,58,.55) 100%), url(${imageUrl})` } : undefined}>
+              <div className="hero-banner-inner">
+                {block.eyebrow ? <p className="eyebrow">{block.eyebrow}</p> : null}
+                <h1>{block.heading}</h1>
+                {block.lead ? <p className="lead">{block.lead}</p> : null}
+              </div>
+            </section>
+            {promotionalProducts && promotionalProducts.length > 0 && (
+              <PromotionsCarousel products={promotionalProducts} whatsapp={settings.whatsapp} />
+            )}
+          </Fragment>
+        )
       }
       if (block.blockType === 'textSection') {
         return <section className="section-copy" key={key}>
@@ -45,6 +59,12 @@ export function ContentRenderer({ blocks, settings }: ContentRendererProps) {
           {block.intro ? <p>{block.intro}</p> : null}<ProductGrid featuredOnly whatsapp={settings.whatsapp} />
         </section>
       }
+      if (block.blockType === 'testimonials') {
+        return <TestimonialsSection key={key} eyebrow={block.eyebrow} heading={block.heading} intro={block.intro} />
+      }
+      if (block.blockType === 'projects') {
+        return <ProjectsSection key={key} eyebrow={block.eyebrow} heading={block.heading} intro={block.intro} />
+      }
       if (block.blockType === 'contactCallout') {
         return <section className="cms-cta" key={key}>
           {block.eyebrow ? <p className="eyebrow">{block.eyebrow}</p> : null}<h2>{block.heading}</h2>
@@ -55,7 +75,7 @@ export function ContentRenderer({ blocks, settings }: ContentRendererProps) {
       if (block.blockType === 'image') {
         const imageUrl = typeof block.image === 'object' && block.image !== null ? block.image.url : null
         if (imageUrl) {
-          return <figure className="page-image" key={key}><img src={imageUrl} alt={block.alt ?? ''} />{block.caption ? <figcaption>{block.caption}</figcaption> : null}</figure>
+          return <figure className="page-image" key={key}><Image src={imageUrl} alt={block.alt ?? ''} width={block.image && typeof block.image === 'object' && block.image !== null ? block.image.width ?? 1200 : 1200} height={block.image && typeof block.image === 'object' && block.image !== null ? block.image.height ?? 700 : 700} />{block.caption ? <figcaption>{block.caption}</figcaption> : null}</figure>
         }
         return null
       }

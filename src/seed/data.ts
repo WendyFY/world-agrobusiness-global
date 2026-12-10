@@ -273,6 +273,18 @@ const homeBlocks: ContentBlock[] = [
     ],
   },
   {
+    blockType: "testimonials",
+    eyebrow: "Ils nous font confiance",
+    heading: "Ce que disent nos clients.",
+    intro: "Des agriculteurs, éleveurs et entrepreneurs accompagnés par nos équipes.",
+  },
+  {
+    blockType: "projects",
+    eyebrow: "Réalisations",
+    heading: "Des projets menés sur le terrain.",
+    intro: "Quelques exemples de missions d’installation, de fourniture et d’accompagnement réalisées pour nos clients.",
+  },
+  {
     blockType: "contactCallout",
     eyebrow: "Parlons de votre projet",
     heading: "Votre prochain projet commence ici.",
@@ -458,7 +470,7 @@ export const pageSeeds: PageSeed[] = [
       },
       {
         blockType: "image",
-        imageBase64: "",
+        image: 0,
         alt: "Système d’irrigation goutte à goutte dans un champ",
       },
       {
@@ -544,6 +556,120 @@ export const pageSeeds: PageSeed[] = [
         eyebrow: "Nos produits",
         heading: "Des équipements prêts à travailler avec vous.",
         lead: "Découvrez notre sélection d’équipements agro-pastoraux. Contactez-nous par WhatsApp pour connaître la disponibilité et passer commande.",
+      },
+    ],
+  },
+  {
+    title: "FAQ",
+    slug: "faq",
+    metaDescription: "Questions fréquentes sur nos équipements, la livraison, le paiement et nos services.",
+    showInNavigation: true,
+    sortOrder: 6,
+    blocks: [
+      {
+        blockType: "hero",
+        eyebrow: "Foire aux questions",
+        heading: "Les réponses à vos questions.",
+        lead: "Disponibilité, livraison, paiement, garanties : retrouvez les informations essentielles pour passer commande en toute confiance.",
+      },
+      {
+        blockType: "cards",
+        heading: "Commandes et disponibilité",
+        items: [
+          {
+            title: "Comment passer commande ?",
+            description: "Parcourez le catalogue, ajoutez vos équipements au panier puis commandez via WhatsApp. Notre équipe confirme la disponibilité et les modalités avant toute expédition.",
+          },
+          {
+            title: "Les prix affichés sont-ils définitifs ?",
+            description: "Les prix sont indicatifs et susceptibles d’évoluer selon la configuration, les options et la disponibilité. Le prix confirmé vous est communiqué avant validation de la commande.",
+          },
+          {
+            title: "Livrez-vous hors de Yaoundé ?",
+            description: "Oui, nous organisons des livraisons dans tout le Cameroun. Les frais et délais sont calculés selon la destination et communiqués avec votre devis.",
+          },
+        ],
+      },
+      {
+        blockType: "cards",
+        heading: "Paiement et garanties",
+        items: [
+          {
+            title: "Quels moyens de paiement acceptez-vous ?",
+            description: "Les modalités de paiement (espèces, mobile money, virement) sont confirmées avec vous lors de la commande selon le montant et la destination.",
+          },
+          {
+            title: "Les équipements sont-ils garantis ?",
+            description: "Nos équipements bénéficient de la garantie constructeur quand elle existe. Nous vous conseillons sur l’entretien et la mise en service pour prolonger leur durée de vie.",
+          },
+          {
+            title: "Proposez-vous l’installation et la formation ?",
+            description: "Oui, pour les systèmes d’irrigation et certains équipements, nous assurons la livraison, l’installation et une prise en main par notre équipe ou nos partenaires.",
+          },
+        ],
+      },
+      {
+        blockType: "contactCallout",
+        eyebrow: "Une autre question ?",
+        heading: "Notre équipe vous répond rapidement.",
+        description: "WhatsApp, appel ou formulaire de contact : nous sommes à votre écoute.",
+      },
+    ],
+  },
+  {
+    title: "Conditions de vente et livraison",
+    slug: "conditions",
+    metaDescription: "Conditions générales de vente, modalités de livraison et garanties de World Agrobusiness Global SARL.",
+    showInNavigation: false,
+    sortOrder: 7,
+    blocks: [
+      {
+        blockType: "hero",
+        eyebrow: "Informations légales",
+        heading: "Conditions de vente et livraison.",
+        lead: "Les présentes conditions encadrent vos commandes d’équipements et de services auprès de World Agrobusiness Global SARL.",
+      },
+      {
+        blockType: "textSection",
+        eyebrow: "Commandes",
+        heading: "Passation et confirmation",
+        paragraphs: [
+          {
+            text: "Les commandes passent par notre site (panier + WhatsApp), par téléphone ou directement en boutique. Toute commande n’est ferme qu’après confirmation écrite de notre équipe, qui vérifie la disponibilité, le prix final et les modalités de livraison.",
+          },
+          {
+            text: "Les prix affichés sur le site sont exprimés en francs CFA et sont indicatifs. Le prix contractuel est celui confirmé lors de la validation de la commande.",
+          },
+        ],
+      },
+      {
+        blockType: "textSection",
+        eyebrow: "Livraison",
+        heading: "Modalités et délais",
+        paragraphs: [
+          {
+            text: "La livraison est organisée dans tout le Cameroun. Les frais de livraison sont évalués selon la destination, le volume et le poids de la commande, et inclus dans le devis avant validation.",
+          },
+          {
+            text: "Les délais de livraison dépendent de la disponibilité du produit et de la destination. Ils vous sont communiqués lors de la confirmation de la commande.",
+          },
+        ],
+      },
+      {
+        blockType: "textSection",
+        eyebrow: "Garanties et retours",
+        heading: "Après la livraison",
+        paragraphs: [
+          {
+            text: "Chaque équipement fait l’objet d’une vérification avant expédition. Les garanties éventuelles sont celles du fabricant et précisées lors de la vente.",
+          },
+          {
+            text: "En cas de non-conformité constatée à la réception, contactez-nous rapidement avec des photos : nous étudierons une solution (échange, réparation ou avoir) selon la nature du défaut.",
+          },
+          {
+            text: "Pour toute question sur ces conditions, écrivez-nous via la page contact ou sur WhatsApp.",
+          },
+        ],
       },
     ],
   },

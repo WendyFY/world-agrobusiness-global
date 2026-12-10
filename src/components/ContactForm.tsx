@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, FormEvent } from 'react'
+import { trackEvent } from '@/lib/analytics'
 
 interface ContactFormProps {
   whatsapp?: string
@@ -11,8 +12,10 @@ export function ContactForm({ whatsapp }: ContactFormProps) {
     name: '',
     email: '',
     phone: '',
+    category: 'question',
     subject: '',
     message: '',
+    website: '',
   })
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [submitStatus, setSubmitStatus] = useState<'idle' | 'success' | 'error'>('idle')
@@ -37,12 +40,15 @@ export function ContactForm({ whatsapp }: ContactFormProps) {
 
       if (response.ok) {
         setSubmitStatus('success')
+        trackEvent('generate_lead', { method: 'contact_form' })
         setFormData({
           name: '',
           email: '',
           phone: '',
+          category: 'question',
           subject: '',
           message: '',
+          website: '',
         })
       } else {
         setSubmitStatus('error')
@@ -56,7 +62,7 @@ export function ContactForm({ whatsapp }: ContactFormProps) {
     }
   }
 
-  const handleChange = (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+  const handleChange = (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     setFormData((prev) => ({
       ...prev,
       [event.target.name]: event.target.value,
@@ -66,42 +72,61 @@ export function ContactForm({ whatsapp }: ContactFormProps) {
   return (
     <div className="contact-form-container">
       <form className="contact-form" onSubmit={handleSubmit}>
-        <div className="form-group">
-          <label htmlFor="name">Nom complet *</label>
-          <input
-            id="name"
-            name="name"
-            type="text"
-            value={formData.name}
-            onChange={handleChange}
-            required
-            disabled={isSubmitting}
-          />
+        <div className="form-row">
+          <div className="form-group">
+            <label htmlFor="name">Nom complet *</label>
+            <input
+              id="name"
+              name="name"
+              type="text"
+              value={formData.name}
+              onChange={handleChange}
+              required
+              disabled={isSubmitting}
+            />
+          </div>
+
+          <div className="form-group">
+            <label htmlFor="email">Email *</label>
+            <input
+              id="email"
+              name="email"
+              type="email"
+              value={formData.email}
+              onChange={handleChange}
+              required
+              disabled={isSubmitting}
+            />
+          </div>
         </div>
 
-        <div className="form-group">
-          <label htmlFor="email">Email *</label>
-          <input
-            id="email"
-            name="email"
-            type="email"
-            value={formData.email}
-            onChange={handleChange}
-            required
-            disabled={isSubmitting}
-          />
-        </div>
+        <div className="form-row">
+          <div className="form-group">
+            <label htmlFor="phone">Téléphone</label>
+            <input
+              id="phone"
+              name="phone"
+              type="tel"
+              value={formData.phone}
+              onChange={handleChange}
+              disabled={isSubmitting}
+            />
+          </div>
 
-        <div className="form-group">
-          <label htmlFor="phone">Téléphone</label>
-          <input
-            id="phone"
-            name="phone"
-            type="tel"
-            value={formData.phone}
-            onChange={handleChange}
-            disabled={isSubmitting}
-          />
+          <div className="form-group">
+            <label htmlFor="category">Type de demande</label>
+            <select
+              id="category"
+              name="category"
+              value={formData.category}
+              onChange={handleChange}
+              disabled={isSubmitting}
+            >
+              <option value="question">Question</option>
+              <option value="quote">Demande de devis</option>
+              <option value="partnership">Partenariat</option>
+            </select>
+          </div>
         </div>
 
         <div className="form-group">
@@ -114,6 +139,19 @@ export function ContactForm({ whatsapp }: ContactFormProps) {
             onChange={handleChange}
             required
             disabled={isSubmitting}
+          />
+        </div>
+
+        <div className="form-group" aria-hidden="true" style={{ position: 'absolute', left: '-9999px', height: 0, overflow: 'hidden' }}>
+          <label htmlFor="website">Site web</label>
+          <input
+            id="website"
+            name="website"
+            type="text"
+            value={formData.website}
+            onChange={handleChange}
+            tabIndex={-1}
+            autoComplete="off"
           />
         </div>
 

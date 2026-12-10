@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
-import { getPromotionalProducts, getProductCategories } from '@/lib/data'
-import { ProductCatalog } from '@/components/ProductCatalog'
+import Link from 'next/link'
+import { getPromotionalProductsByCategory, getPromotionalProducts, getProductCategories, getSiteSettings } from '@/lib/data'
+import { PromotionsList } from '@/components/PromotionsList'
 
 export async function generateMetadata(): Promise<Metadata> {
   return {
@@ -9,18 +10,21 @@ export async function generateMetadata(): Promise<Metadata> {
   }
 }
 
-export default async function PromotionsPage() {
-  const [products, categories] = await Promise.all([
-    getPromotionalProducts(100),
+export default async function PromotionsPage({ searchParams }: { searchParams: Promise<{ category?: string }> }) {
+  const { category: categorySlug } = await searchParams
+  const [products, categories, settings] = await Promise.all([
+    categorySlug ? getPromotionalProductsByCategory(categorySlug) : getPromotionalProducts(20),
     getProductCategories(),
+    getSiteSettings(),
   ])
+  const activeCategory = categorySlug ? categories.find((category) => category.slug === categorySlug) ?? null : null
 
   return (
     <>
       <section className="page-hero">
         <p className="eyebrow">Promotions</p>
         <h1>Offres spéciales</h1>
-        <p className="lead">Profitez de nos réductions sur une sélection d'équipements agro-pastoraux.</p>
+        <p className="lead">Profitez de nos réductions sur une sélection d’équipements agro-pastoraux.</p>
       </section>
 
       <section className="content-wrap">
@@ -28,17 +32,17 @@ export default async function PromotionsPage() {
           <h2>Produits en promotion</h2>
           <div className="promotions-filters">
             <span>Filtrer par catégorie :</span>
-            <a href="/promotions" className="filter-link active">
+            <Link href="/promotions" className={`filter-link${!activeCategory ? ' active' : ''}`}>
               Toutes
-            </a>
+            </Link>
             {categories.map((category) => (
-              <a
+              <Link
                 key={category.id}
                 href={`/promotions?category=${category.slug}`}
-                className="filter-link"
+                className={`filter-link${activeCategory?.id === category.id ? ' active' : ''}`}
               >
                 {category.name}
-              </a>
+              </Link>
             ))}
           </div>
         </div>
@@ -46,7 +50,7 @@ export default async function PromotionsPage() {
         {products.length === 0 ? (
           <p className="promotions-empty">Aucune promotion en cours pour le moment.</p>
         ) : (
-          <ProductCatalog products={products} whatsapp="+237655170973" searchable />
+          <PromotionsList initialProducts={products} whatsapp={settings.whatsapp} categories={categories} categorySlug={categorySlug ?? null} />
         )}
       </section>
     </>

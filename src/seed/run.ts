@@ -6,25 +6,84 @@ import { pageSeeds, productCategorySeeds, productSeeds, serviceSeeds } from './d
 
 const assetDirectory = path.resolve(process.cwd(), 'assets')
 
-async function imageAsDataURL(filename: string): Promise<string> {
-  const imagePath = path.join(assetDirectory, filename)
-  const imageBytes = await readFile(imagePath)
-  const extension = path.extname(filename).toLowerCase()
-  const mimeType = extension === '.png' ? 'image/png' : extension === '.webp' ? 'image/webp' : 'image/jpeg'
-  return `data:${mimeType};base64,${imageBytes.toString('base64')}`
+type Payload = Awaited<ReturnType<typeof getPayload>>
+
+const mimeTypes: Record<string, string> = {
+  '.png': 'image/png',
+  '.webp': 'image/webp',
+  '.gif': 'image/gif',
 }
 
-async function upsertPage(payload: Awaited<ReturnType<typeof getPayload>>, seed: (typeof pageSeeds)[number]): Promise<void> {
+function mimeTypeFor(filename: string): string {
+  const extension = path.extname(filename).toLowerCase()
+  return mimeTypes[extension] ?? 'image/jpeg'
+}
+
+function sanitizedFilenamePattern(filename: string): RegExp {
+  const extension = path.extname(filename)
+  const base = path.basename(filename, extension)
+  const escapedBase = base.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  const escapedExtension = extension.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  return new RegExp(`^${escapedBase}(-\\d+)?${escapedExtension}$`)
+}
+
+async function findExistingMedia(payload: Payload, filename: string): Promise<number | null> {
+  const bySource = await payload.find({
+    collection: 'media',
+    where: { sourceFile: { equals: filename } },
+    limit: 1,
+    depth: 0,
+  })
+  if (bySource.docs[0]) return bySource.docs[0].id
+
+  const pattern = sanitizedFilenamePattern(filename)
+  const all = await payload.find({ collection: 'media', limit: 500, depth: 0, sort: 'id' })
+  const match = all.docs.find((doc) => typeof doc.filename === 'string' && pattern.test(doc.filename))
+  return match?.id ?? null
+}
+
+async function ensureMedia(payload: Payload, filename: string, alt: string): Promise<number> {
+  const existingId = await findExistingMedia(payload, filename)
+  if (existingId !== null) return existingId
+
+  const filePath = path.join(assetDirectory, filename)
+  const data = await readFile(filePath)
+  const media = await payload.create({
+    collection: 'media',
+    data: { alt, sourceFile: filename },
+    file: {
+      data,
+      mimetype: mimeTypeFor(filename),
+      name: filename,
+      size: data.length,
+    },
+  })
+  return media.id
+}
+
+async function upsertPage(payload: Payload, seed: (typeof pageSeeds)[number]): Promise<void> {
   const heroImages: Record<string, string> = {
     accueil: 'agriculture-hero.png',
     'a-propos': 'agriculture-hero.png',
   }
+  const imageAssets: Record<string, string> = {
+    irrigation: 'irrigation-drip.png',
+  }
+  const mediaCache = new Map<string, number>()
+  const mediaId = async (filename: string, alt: string): Promise<number> => {
+    const key = `${filename}:${alt}`
+    if (!mediaCache.has(key)) mediaCache.set(key, await ensureMedia(payload, filename, alt))
+    return mediaCache.get(key) as number
+  }
+
   const blocks = await Promise.all(seed.blocks.map(async (block) => {
     if (block.blockType === 'hero' && heroImages[seed.slug]) {
-      return { ...block, imageBase64: await imageAsDataURL(heroImages[seed.slug]) }
+      const filename = heroImages[seed.slug]
+      return { ...block, image: await mediaId(filename, `${seed.title} — image de bannière`) }
     }
-    if (block.blockType === 'image' && seed.slug === 'irrigation') {
-      return { ...block, imageBase64: await imageAsDataURL('irrigation-drip.png') }
+    if (block.blockType === 'image' && imageAssets[seed.slug]) {
+      const filename = imageAssets[seed.slug]
+      return { ...block, image: await mediaId(filename, block.alt ?? filename) }
     }
     return block
   }))
@@ -37,10 +96,13 @@ async function upsertPage(payload: Awaited<ReturnType<typeof getPayload>>, seed:
   }
 }
 
-async function upsertProduct(payload: Awaited<ReturnType<typeof getPayload>>, seed: (typeof productSeeds)[number]): Promise<void> {
+async function upsertProduct(payload: Payload, seed: (typeof productSeeds)[number]): Promise<void> {
   const category = await payload.find({ collection: 'product-categories', where: { slug: { equals: seed.category } }, limit: 1 })
   if (!category.docs[0]) throw new Error(`Catégorie introuvable pour le produit ${seed.slug}.`)
-  const gallery = await Promise.all(seed.images.map(async (image) => ({ imageBase64: await imageAsDataURL(image.file), alt: image.alt })))
+  const gallery = await Promise.all(seed.images.map(async (image) => ({
+    image: await ensureMedia(payload, image.file, image.alt),
+    alt: image.alt,
+  })))
   const data = {
     name: seed.name,
     slug: seed.slug,
@@ -62,13 +124,12 @@ async function upsertProduct(payload: Awaited<ReturnType<typeof getPayload>>, se
   }
 }
 
-async function upsertProductCategory(payload: Awaited<ReturnType<typeof getPayload>>, seed: (typeof productCategorySeeds)[number]): Promise<void> {
+async function upsertProductCategory(payload: Payload, seed: (typeof productCategorySeeds)[number]): Promise<void> {
   const data = {
     name: seed.name,
     slug: seed.slug,
     description: seed.description,
-    imageBase64: await imageAsDataURL(seed.image),
-    imageAlt: seed.imageAlt,
+    image: await ensureMedia(payload, seed.image, seed.imageAlt),
     sortOrder: seed.sortOrder,
     published: true,
   }
@@ -77,29 +138,52 @@ async function upsertProductCategory(payload: Awaited<ReturnType<typeof getPaylo
   else await payload.create({ collection: 'product-categories', data })
 }
 
-async function upsertService(payload: Awaited<ReturnType<typeof getPayload>>, seed: (typeof serviceSeeds)[number]): Promise<void> {
-  const gallery = await Promise.all(seed.images.map(async (image) => ({ imageBase64: await imageAsDataURL(image.file), alt: image.alt })))
+async function upsertService(payload: Payload, seed: (typeof serviceSeeds)[number]): Promise<void> {
+  const gallery = await Promise.all(seed.images.map(async (image) => ({
+    image: await ensureMedia(payload, image.file, image.alt),
+    alt: image.alt,
+  })))
   const data = { name: seed.name, slug: seed.slug, description: seed.description, gallery, sortOrder: seed.sortOrder, published: true }
   const found = await payload.find({ collection: 'services', where: { slug: { equals: seed.slug } }, limit: 1 })
   if (found.docs[0]) await payload.update({ collection: 'services', id: found.docs[0].id, data })
   else await payload.create({ collection: 'services', data })
 }
 
-async function ensureInitialAdmin(payload: Awaited<ReturnType<typeof getPayload>>): Promise<void> {
+async function ensureInitialAdmin(payload: Payload): Promise<void> {
   const email = process.env.ADMIN_EMAIL?.trim()
   const password = process.env.ADMIN_PASSWORD
   if (Boolean(email) !== Boolean(password)) {
     throw new Error('Configurez ensemble ADMIN_EMAIL et ADMIN_PASSWORD pour créer le premier administrateur.')
   }
 
-  const existingUsers = await payload.find({ collection: 'users', limit: 1, overrideAccess: true })
-  if (existingUsers.docs.length > 0) return
-  if (!email || !password) {
-    throw new Error('Aucun administrateur trouvé. Définissez ADMIN_EMAIL et ADMIN_PASSWORD dans .env, puis relancez le seed.')
+  if (email && password) {
+    const configuredAdmin = await payload.find({
+      collection: 'users',
+      where: { email: { equals: email } },
+      limit: 1,
+      overrideAccess: true,
+    })
+
+    if (configuredAdmin.docs[0]) {
+      await payload.update({
+        collection: 'users',
+        id: configuredAdmin.docs[0].id,
+        data: { email, password },
+        overrideAccess: true,
+      })
+      console.info(`Identifiants administrateur synchronisés pour ${email}.`)
+      return
+    }
+
+    await payload.create({ collection: 'users', data: { email, password }, overrideAccess: true })
+    console.info(`Compte administrateur initial créé pour ${email}.`)
+    return
   }
 
-  await payload.create({ collection: 'users', data: { email, password }, overrideAccess: true })
-  console.info(`Compte administrateur initial créé pour ${email}.`)
+  const existingUsers = await payload.find({ collection: 'users', limit: 1, overrideAccess: true })
+  if (existingUsers.docs.length === 0) {
+    throw new Error('Aucun administrateur trouvé. Définissez ADMIN_EMAIL et ADMIN_PASSWORD dans .env, puis relancez le seed.')
+  }
 }
 
 async function main(): Promise<void> {
@@ -111,6 +195,7 @@ async function main(): Promise<void> {
     for (const seed of productSeeds) await upsertProduct(payload, seed)
     for (const seed of serviceSeeds) await upsertService(payload, seed)
     for (const seed of pageSeeds) await upsertPage(payload, seed)
+    const logoId = await ensureMedia(payload, 'logo.jpeg', 'Logo World Agrobusiness Global SARL')
     await payload.updateGlobal({ slug: 'site-settings', data: {
       companyName: 'World Agrobusiness Global SARL',
       tagline: 'Votre partenaire en équipements agro-pastoraux, irrigation et accompagnement de projets.',
@@ -119,8 +204,7 @@ async function main(): Promise<void> {
       email: 'worldagrobusiness8@gmail.com',
       address: 'Yaoundé, Biyem-Assi Biscuiterie\nFace Vatican Express Voyage',
       mapEmbedUrl: 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3980.879067039607!2d11.481679274988082!3d3.83612554854571!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x108bcfe67c17ff73%3A0xfa5edb199d8a2ca0!2sWORLD%20AGROBUSINESS%20GLOBAL!5e0!3m2!1sfr!2scm!4v1792802707115!5m2!1sfr!2scm',
-      logoBase64: await imageAsDataURL('logo.jpeg'),
-      logoAlt: 'Logo World Agrobusiness Global SARL',
+      logo: logoId,
     } })
     console.info(`Seed terminé : ${pageSeeds.length} pages, ${productCategorySeeds.length} catégories, ${productSeeds.length} produits, ${serviceSeeds.length} services et paramètres du site.`)
   } finally {

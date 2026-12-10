@@ -78,6 +78,10 @@ export interface Config {
     testimonials: Testimonial;
     'project-categories': ProjectCategory;
     projects: Project;
+    orders: Order;
+    'contact-messages': ContactMessage;
+    'promo-codes': PromoCode;
+    'newsletter-subscribers': NewsletterSubscriber;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -96,6 +100,10 @@ export interface Config {
     testimonials: TestimonialsSelect<false> | TestimonialsSelect<true>;
     'project-categories': ProjectCategoriesSelect<false> | ProjectCategoriesSelect<true>;
     projects: ProjectsSelect<false> | ProjectsSelect<true>;
+    orders: OrdersSelect<false> | OrdersSelect<true>;
+    'contact-messages': ContactMessagesSelect<false> | ContactMessagesSelect<true>;
+    'promo-codes': PromoCodesSelect<false> | PromoCodesSelect<true>;
+    'newsletter-subscribers': NewsletterSubscribersSelect<false> | NewsletterSubscribersSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -171,6 +179,10 @@ export interface User {
  */
 export interface Media {
   id: number;
+  /**
+   * Nom du fichier source d’origine (utilisé pour la déduplication du seed).
+   */
+  sourceFile?: string | null;
   /**
    * Texte alternatif pour l'accessibilité
    */
@@ -292,6 +304,22 @@ export interface Page {
         id?: string | null;
         blockName?: string | null;
         blockType: 'productHighlights';
+      }
+    | {
+        eyebrow?: string | null;
+        heading: string;
+        intro?: string | null;
+        id?: string | null;
+        blockName?: string | null;
+        blockType: 'testimonials';
+      }
+    | {
+        eyebrow?: string | null;
+        heading: string;
+        intro?: string | null;
+        id?: string | null;
+        blockName?: string | null;
+        blockType: 'projects';
       }
     | {
         eyebrow?: string | null;
@@ -529,6 +557,111 @@ export interface Project {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "orders".
+ */
+export interface Order {
+  id: number;
+  /**
+   * Référence générée automatiquement (WAG-00001).
+   */
+  reference?: string | null;
+  customerName?: string | null;
+  customerPhone?: string | null;
+  customerEmail?: string | null;
+  items: {
+    product: number | Product;
+    productName: string;
+    quantity: number;
+    /**
+     * Prix unitaire en FCFA au moment de la commande (null = prix sur demande).
+     */
+    unitPrice?: number | null;
+    priceLabel?: string | null;
+    id?: string | null;
+  }[];
+  /**
+   * Total estimé en FCFA.
+   */
+  totalAmount: number;
+  /**
+   * Code promo appliqué lors de la commande.
+   */
+  promoCode?: string | null;
+  /**
+   * Montant de la remise en FCFA.
+   */
+  discountAmount?: number | null;
+  /**
+   * Total après remise en FCFA.
+   */
+  finalAmount?: number | null;
+  status: 'pending' | 'confirmed' | 'preparing' | 'delivered' | 'cancelled';
+  notes?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "contact-messages".
+ */
+export interface ContactMessage {
+  id: number;
+  name: string;
+  email: string;
+  phone?: string | null;
+  category?: ('question' | 'quote' | 'partnership') | null;
+  subject: string;
+  message: string;
+  status: 'unread' | 'read' | 'replied';
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "promo-codes".
+ */
+export interface PromoCode {
+  id: number;
+  /**
+   * Code saisi par le client (ex. AGRO10).
+   */
+  code: string;
+  discountType: 'percent' | 'fixed';
+  /**
+   * Pourcentage (0-100) ou montant en FCFA.
+   */
+  discountValue: number;
+  /**
+   * Montant minimum du panier pour appliquer le code.
+   */
+  minOrderAmount?: number | null;
+  /**
+   * Nombre maximal d’utilisations (vide = illimité).
+   */
+  maxUses?: number | null;
+  usedCount?: number | null;
+  /**
+   * Date d’expiration du code (vide = sans expiration).
+   */
+  expiresAt?: string | null;
+  active: boolean;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "newsletter-subscribers".
+ */
+export interface NewsletterSubscriber {
+  id: number;
+  email: string;
+  source?: ('footer' | 'blog' | 'other') | null;
+  status: 'subscribed' | 'unsubscribed';
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -594,6 +727,22 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'projects';
         value: number | Project;
+      } | null)
+    | ({
+        relationTo: 'orders';
+        value: number | Order;
+      } | null)
+    | ({
+        relationTo: 'contact-messages';
+        value: number | ContactMessage;
+      } | null)
+    | ({
+        relationTo: 'promo-codes';
+        value: number | PromoCode;
+      } | null)
+    | ({
+        relationTo: 'newsletter-subscribers';
+        value: number | NewsletterSubscriber;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -665,6 +814,7 @@ export interface UsersSelect<T extends boolean = true> {
  * via the `definition` "media_select".
  */
 export interface MediaSelect<T extends boolean = true> {
+  sourceFile?: T;
   alt?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -787,6 +937,24 @@ export interface PagesSelect<T extends boolean = true> {
               blockName?: T;
             };
         productHighlights?:
+          | T
+          | {
+              eyebrow?: T;
+              heading?: T;
+              intro?: T;
+              id?: T;
+              blockName?: T;
+            };
+        testimonials?:
+          | T
+          | {
+              eyebrow?: T;
+              heading?: T;
+              intro?: T;
+              id?: T;
+              blockName?: T;
+            };
+        projects?:
           | T
           | {
               eyebrow?: T;
@@ -980,6 +1148,76 @@ export interface ProjectsSelect<T extends boolean = true> {
   completionDate?: T;
   published?: T;
   sortOrder?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "orders_select".
+ */
+export interface OrdersSelect<T extends boolean = true> {
+  reference?: T;
+  customerName?: T;
+  customerPhone?: T;
+  customerEmail?: T;
+  items?:
+    | T
+    | {
+        product?: T;
+        productName?: T;
+        quantity?: T;
+        unitPrice?: T;
+        priceLabel?: T;
+        id?: T;
+      };
+  totalAmount?: T;
+  promoCode?: T;
+  discountAmount?: T;
+  finalAmount?: T;
+  status?: T;
+  notes?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "contact-messages_select".
+ */
+export interface ContactMessagesSelect<T extends boolean = true> {
+  name?: T;
+  email?: T;
+  phone?: T;
+  category?: T;
+  subject?: T;
+  message?: T;
+  status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "promo-codes_select".
+ */
+export interface PromoCodesSelect<T extends boolean = true> {
+  code?: T;
+  discountType?: T;
+  discountValue?: T;
+  minOrderAmount?: T;
+  maxUses?: T;
+  usedCount?: T;
+  expiresAt?: T;
+  active?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "newsletter-subscribers_select".
+ */
+export interface NewsletterSubscribersSelect<T extends boolean = true> {
+  email?: T;
+  source?: T;
+  status?: T;
   updatedAt?: T;
   createdAt?: T;
 }

@@ -18,25 +18,35 @@
     "db:migrate": "npm run migrate",
     "db:seed": "npm run seed",
     "db:setup": "npm run db:migrate && npm run db:seed",
-    "db:reset": "npm run migrate:fresh && npm run db:seed"
+    "db:reset": "npm run migrate:fresh && npm run db:seed",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "eslint ."
   },
   "dependencies": {
     "@payloadcms/db-postgres": "3.91.0",
+    "@payloadcms/email-nodemailer": "3.91.0",
     "@payloadcms/next": "3.91.0",
     "@payloadcms/richtext-lexical": "3.91.0",
     "cross-env": "^7.0.3",
     "lucide-react": "^1.71.0",
     "next": "15.4.11",
+    "nodemailer": "^6.10.1",
     "payload": "3.91.0",
     "react": "19.1.0",
-    "react-dom": "19.1.0"
+    "react-dom": "19.1.0",
+    "sharp": "^0.34.5"
   },
   "devDependencies": {
+    "@eslint/eslintrc": "3.3.7",
     "@types/node": "^22.15.30",
     "@types/react": "^19.1.6",
     "@types/react-dom": "^19.1.6",
+    "eslint": "^9.17.0",
+    "eslint-config-next": "^15.4.0",
     "tsx": "^4.19.4",
-    "typescript": "^5.8.3"
+    "typescript": "^5.8.3",
+    "vitest": "^3.2.4"
   },
   "engines": {
     "node": ">=20.18.1"

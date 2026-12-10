@@ -65,6 +65,24 @@ export const ContentBlocks: Block[] = [
     ],
   },
   {
+    slug: 'testimonials',
+    labels: { singular: 'Témoignages', plural: 'Témoignages' },
+    fields: [
+      { name: 'eyebrow', type: 'text' },
+      { name: 'heading', type: 'text', required: true },
+      { name: 'intro', type: 'textarea' },
+    ],
+  },
+  {
+    slug: 'projects',
+    labels: { singular: 'Réalisations', plural: 'Réalisations' },
+    fields: [
+      { name: 'eyebrow', type: 'text' },
+      { name: 'heading', type: 'text', required: true },
+      { name: 'intro', type: 'textarea' },
+    ],
+  },
+  {
     slug: 'contactCallout',
     labels: { singular: 'Appel au contact', plural: 'Appels au contact' },
     fields: [

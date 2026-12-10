@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import type { SitePage, SiteSettings } from '@/lib/types'
+import { NewsletterForm } from '@/components/NewsletterForm'
 
 type FooterProps = { pages: SitePage[]; settings: SiteSettings }
 
@@ -21,6 +22,10 @@ export function Footer({ pages, settings }: FooterProps) {
           <div className="footer-links">{pages.map((page) => <Link key={page.id} href={`/${page.slug}`}>{page.title}</Link>)}<Link href="/produits">Produits</Link></div>
         </div>
         <div className="footer-contact">
+          <p className="footer-title">Newsletter</p>
+          <NewsletterForm />
+        </div>
+        <div className="footer-contact">
           <p className="footer-title">Nous joindre</p>
           <a href={whatsapp}>WhatsApp : {settings.whatsapp}</a>
           <a href={`tel:${settings.phone.replace(/\s/g, '')}`}>Appel : {settings.phone}</a>
@@ -28,7 +33,7 @@ export function Footer({ pages, settings }: FooterProps) {
           <address>{settings.address}</address>
         </div>
       </div>
-      <div className="footer-bottom"><p>© {new Date().getFullYear()} {settings.companyName}</p><span className="footer-tag">Cultiver l'avenir</span></div>
+      <div className="footer-bottom"><p>© {new Date().getFullYear()} {settings.companyName}</p><span className="footer-tag">Cultiver l’avenir</span></div>
     </footer>
   )
 }
