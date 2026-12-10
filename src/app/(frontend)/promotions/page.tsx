@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import Link from 'next/link'
 import { getPromotionalProductsByCategory, getPromotionalProducts, getProductCategories, getSiteSettings } from '@/lib/data'
 import { PromotionsList } from '@/components/PromotionsList'
 
@@ -23,7 +24,7 @@ export default async function PromotionsPage({ searchParams }: { searchParams: P
       <section className="page-hero">
         <p className="eyebrow">Promotions</p>
         <h1>Offres spéciales</h1>
-        <p className="lead">Profitez de nos réductions sur une sélection d'équipements agro-pastoraux.</p>
+        <p className="lead">Profitez de nos réductions sur une sélection d’équipements agro-pastoraux.</p>
       </section>
 
       <section className="content-wrap">
@@ -31,17 +32,17 @@ export default async function PromotionsPage({ searchParams }: { searchParams: P
           <h2>Produits en promotion</h2>
           <div className="promotions-filters">
             <span>Filtrer par catégorie :</span>
-            <a href="/promotions" className={`filter-link${!activeCategory ? ' active' : ''}`}>
+            <Link href="/promotions" className={`filter-link${!activeCategory ? ' active' : ''}`}>
               Toutes
-            </a>
+            </Link>
             {categories.map((category) => (
-              <a
+              <Link
                 key={category.id}
                 href={`/promotions?category=${category.slug}`}
                 className={`filter-link${activeCategory?.id === category.id ? ' active' : ''}`}
               >
                 {category.name}
-              </a>
+              </Link>
             ))}
           </div>
         </div>

@@ -1,9 +1,9 @@
 'use client'
 
-import { useRef, useState } from 'react'
-import { useCart } from '@/contexts/CartContext'
-import { Plus } from 'lucide-react'
-import Image from 'next/image'
+import { useRef } from 'react'
+import Link from 'next/link'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { ProductCard } from './ProductCard'
 import type { Product } from '@/lib/types'
 
 interface PromotionsCarouselProps {
@@ -11,86 +11,34 @@ interface PromotionsCarouselProps {
   whatsapp: string
 }
 
-export function PromotionsCarousel({ products, whatsapp }: PromotionsCarouselProps) {
-  const { addToCart } = useCart()
-  const [isPaused, setIsPaused] = useState(false)
+const CARD_WIDTH = 244
 
-  // Dupliquer les produits pour créer une boucle infinie
-  const duplicatedProducts = [...products, ...products, ...products]
+export function PromotionsCarousel({ products, whatsapp }: PromotionsCarouselProps) {
+  const trackRef = useRef<HTMLDivElement>(null)
 
   if (products.length === 0) return null
 
+  const scrollByCards = (direction: 1 | -1) => {
+    const track = trackRef.current
+    if (!track) return
+    track.scrollBy({ left: direction * CARD_WIDTH * 2, behavior: 'smooth' })
+  }
+
   return (
-    <section className="promotions-carousel-section">
-      <div className="promotions-carousel-header">
+    <section className="promo-carousel-section">
+      <div className="promo-carousel-head">
         <div>
           <p className="eyebrow">Offres spéciales</p>
           <h2>Produits en promotion</h2>
         </div>
+        <Link className="promo-carousel-all" href="/promotions">Voir toutes les promos →</Link>
       </div>
-
-      <div
-        className={`promotions-carousel ${isPaused ? 'paused' : ''}`}
-        onMouseEnter={() => setIsPaused(true)}
-        onMouseLeave={() => setIsPaused(false)}
-      >
-        {duplicatedProducts.map((product, index) => {
-          const firstImage = product.gallery?.[0]
-          const firstImageUrl = typeof firstImage?.image === 'object' && firstImage.image !== null ? firstImage.image.url : null
-          const categoryName = typeof product.category === 'number' ? 'Équipement' : product.category.name
-          const isOnPromotion = product.onPromotion === true
-          const promotionalPrice = isOnPromotion && typeof product.promotionalPrice === 'number' ? product.promotionalPrice : null
-          const originalPrice = typeof product.price === 'number' ? product.price : null
-          const displayPrice = promotionalPrice ?? originalPrice
-
-          const handleAddToCart = () => {
-            if (!firstImageUrl) return
-            addToCart({
-              productId: product.id.toString(),
-              name: product.name,
-              category: categoryName,
-              price: displayPrice,
-              priceLabel: product.priceLabel ?? null,
-              image: firstImageUrl,
-              imageAlt: firstImage?.alt ?? '',
-            })
-          }
-
-          return (
-            <article className={`product-card carousel-card${isOnPromotion ? ' product-card-promo' : ''}`} key={`${product.id}-${index}`}>
-              {isOnPromotion && <span className="promo-badge">PROMO</span>}
-              {firstImageUrl ? (
-                <button className="product-image" type="button">
-                  <Image src={firstImageUrl} alt={firstImage?.alt ?? ''} fill sizes="300px" />
-                </button>
-              ) : (
-                <div className="product-image product-image-empty" />
-              )}
-              <div className="product-body">
-                <p className="product-type">{categoryName}</p>
-                <h3>{product.name}</h3>
-                {product.description ? <p>{product.description}</p> : null}
-                {displayPrice ? (
-                  <div className="price-container">
-                    {isOnPromotion && originalPrice && (
-                      <span className="price-original">{originalPrice.toLocaleString('fr-FR')} FCFA</span>
-                    )}
-                    <p className="price">
-                      {product.priceLabel ? `${product.priceLabel} ` : ''}
-                      <strong>{displayPrice.toLocaleString('fr-FR')} FCFA</strong>
-                    </p>
-                  </div>
-                ) : null}
-                <div className="product-actions">
-                  <button className="button secondary add-to-cart" onClick={handleAddToCart}>
-                    <Plus size={16} />
-                    Ajouter au panier
-                  </button>
-                </div>
-              </div>
-            </article>
-          )
-        })}
+      <div className="promo-carousel">
+        <button className="promo-carousel-nav promo-carousel-prev" type="button" onClick={() => scrollByCards(-1)} aria-label="Promotions précédentes"><ChevronLeft size={18} /></button>
+        <div className="promo-carousel-track" ref={trackRef}>
+          {products.map((product) => <ProductCard key={product.id} product={product} whatsapp={whatsapp} compact />)}
+        </div>
+        <button className="promo-carousel-nav promo-carousel-next" type="button" onClick={() => scrollByCards(1)} aria-label="Promotions suivantes"><ChevronRight size={18} /></button>
       </div>
     </section>
   )

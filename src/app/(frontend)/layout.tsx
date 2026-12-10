@@ -5,7 +5,9 @@ import { Header } from '@/components/Header'
 import { CartProvider } from '@/contexts/CartContext'
 import { CartDrawer } from '@/components/CartDrawer'
 import { Analytics } from '@/components/Analytics'
-import { getPages, getSiteSettings } from '@/lib/data'
+import { TrustBar } from '@/components/TrustBar'
+import { WhatsAppFloat } from '@/components/WhatsAppFloat'
+import { getPages, getProductCategories, getSiteSettings } from '@/lib/data'
 import './site.css'
 import './cart.css'
 
@@ -31,7 +33,7 @@ export const metadata: Metadata = {
 }
 
 export default async function FrontendLayout({ children }: { children: ReactNode }) {
-  const [pages, settings] = await Promise.all([getPages(), getSiteSettings()])
+  const [pages, settings, categories] = await Promise.all([getPages(), getSiteSettings(), getProductCategories()])
   const navigation = pages.filter((page) => page.showInNavigation && page.slug !== 'accueil')
   const logo = typeof settings.logo === 'object' && settings.logo !== null ? settings.logo : null
   const localBusinessJsonLd = {
@@ -55,10 +57,12 @@ export default async function FrontendLayout({ children }: { children: ReactNode
       <body>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusinessJsonLd) }} />
         <CartProvider>
-          <Header pages={navigation} settings={settings} />
+          <Header pages={navigation} settings={settings} categories={categories} />
+          <TrustBar />
           <main>{children}</main>
           <Footer pages={navigation} settings={settings} />
           <CartDrawer />
+          <WhatsAppFloat whatsapp={settings.whatsapp} />
           <Analytics />
         </CartProvider>
       </body>

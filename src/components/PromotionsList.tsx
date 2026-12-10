@@ -61,7 +61,7 @@ export function PromotionsList({ initialProducts, whatsapp, categories, category
 
   return (
     <>
-      <ProductCatalog products={products} whatsapp={whatsapp} searchable />
+      <ProductCatalog products={products} whatsapp={whatsapp} showFilters={false} />
       {hasMore && (
         <div ref={loaderRef} className="load-more-container">
           {isLoading ? <p className="loading-text">Chargement...</p> : <p className="loading-text">Scroll pour voir plus</p>}

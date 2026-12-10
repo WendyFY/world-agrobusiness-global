@@ -1,3 +1,4 @@
+import Link from 'next/link'
 export function AdminWelcome() {
   return <section className="wag-admin-welcome">
     <div>
@@ -6,10 +7,10 @@ export function AdminWelcome() {
       <p>Gérez les pages du site, le catalogue de produits, les catégories et les services depuis un seul endroit.</p>
     </div>
     <nav aria-label="Raccourcis de gestion">
-      <a href="/admin/collections/pages">Pages</a>
-      <a href="/admin/collections/product-categories">Catégories</a>
-      <a href="/admin/collections/products">Produits</a>
-      <a href="/admin/collections/services">Services</a>
+      <Link href="/admin/collections/pages">Pages</Link>
+      <Link href="/admin/collections/product-categories">Catégories</Link>
+      <Link href="/admin/collections/products">Produits</Link>
+      <Link href="/admin/collections/services">Services</Link>
     </nav>
   </section>
 }

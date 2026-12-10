@@ -91,7 +91,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
             <div><p className="eyebrow">Catalogue</p><h2>Produits similaires</h2></div>
             {categorySlug ? <Link className="button product-catalogue-link" href={`/produits/${categorySlug}`}>Voir toute la catégorie <span>→</span></Link> : null}
           </div>
-          <ProductCatalog products={similar} whatsapp={settings.whatsapp} searchable={false} />
+          <ProductCatalog products={similar} whatsapp={settings.whatsapp} showFilters={false} compact />
         </section>
       ) : null}
     </>

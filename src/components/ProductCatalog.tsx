@@ -1,108 +1,176 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
-import Link from 'next/link'
-import { useCart } from '@/contexts/CartContext'
-import { Plus } from 'lucide-react'
-import Image from 'next/image'
+import { useMemo, useState } from 'react'
+import { Search } from 'lucide-react'
+import { ProductCard } from './ProductCard'
 import type { Product } from '@/lib/types'
 
-type ProductCatalogProps = { products: Product[]; whatsapp: string; searchable: boolean }
+export type CatalogCategory = { id: number; name: string; slug: string }
 
-export function ProductCatalog({ products, whatsapp, searchable }: ProductCatalogProps) {
-  const { addToCart } = useCart()
-  const [query, setQuery] = useState('')
-  const [lightbox, setLightbox] = useState<{ image: string; alt: string } | null>(null)
+type ProductCatalogProps = {
+  products: Product[]
+  whatsapp: string
+  categories?: CatalogCategory[]
+  initialQuery?: string
+  initialCategorySlug?: string | null
+  showFilters?: boolean
+  compact?: boolean
+}
+
+type SortMode = 'default' | 'price-asc' | 'price-desc' | 'name'
+
+const displayPriceOf = (product: Product): number | null => {
+  if (product.onPromotion === true && typeof product.promotionalPrice === 'number') return product.promotionalPrice
+  return typeof product.price === 'number' ? product.price : null
+}
+
+const productCategorySlug = (product: Product): string | null =>
+  typeof product.category === 'object' && product.category !== null ? product.category.slug : null
+
+export function ProductCatalog({
+  products,
+  whatsapp,
+  categories = [],
+  initialQuery = '',
+  initialCategorySlug = null,
+  showFilters = true,
+  compact = false,
+}: ProductCatalogProps) {
+  const [query, setQuery] = useState(initialQuery)
+  const [categorySlug, setCategorySlug] = useState<string>(
+    initialCategorySlug && categories.some((category) => category.slug === initialCategorySlug) ? initialCategorySlug : ''
+  )
+  const [minPrice, setMinPrice] = useState('')
+  const [maxPrice, setMaxPrice] = useState('')
+  const [sort, setSort] = useState<SortMode>('default')
+
+  const categoryCounts = useMemo(() => {
+    const counts = new Map<string, number>()
+    products.forEach((product) => {
+      const slug = productCategorySlug(product)
+      if (slug) counts.set(slug, (counts.get(slug) ?? 0) + 1)
+    })
+    return counts
+  }, [products])
+
   const filtered = useMemo(() => {
     const normalized = query.trim().toLocaleLowerCase('fr')
-    if (!normalized) return products
-    return products.filter((product) => [
-      product.name,
-      typeof product.category === 'number' ? '' : product.category.name,
-      product.description ?? '',
-      ...((product.specifications ?? []).flatMap((spec) => [spec.label, spec.value])),
-    ].join(' ').toLocaleLowerCase('fr').includes(normalized))
-  }, [products, query])
-  const whatsappNumber = whatsapp.replace(/\D/g, '')
+    const min = minPrice.trim() === '' ? null : Number(minPrice)
+    const max = maxPrice.trim() === '' ? null : Number(maxPrice)
 
-  useEffect(() => {
-    if (!lightbox) return
-    const closeOnEscape = (event: KeyboardEvent): void => {
-      if (event.key === 'Escape') setLightbox(null)
+    const result = products.filter((product) => {
+      if (categorySlug && productCategorySlug(product) !== categorySlug) return false
+      const price = displayPriceOf(product)
+      if (min !== null && !Number.isNaN(min) && (price === null || price < min)) return false
+      if (max !== null && !Number.isNaN(max) && (price === null || price > max)) return false
+      if (!normalized) return true
+      return [
+        product.name,
+        typeof product.category === 'number' ? '' : product.category.name,
+        product.description ?? '',
+        ...((product.specifications ?? []).flatMap((spec) => [spec.label, spec.value])),
+      ].join(' ').toLocaleLowerCase('fr').includes(normalized)
+    })
+
+    if (sort === 'price-asc') {
+      result.sort((a, b) => (displayPriceOf(a) ?? Infinity) - (displayPriceOf(b) ?? Infinity))
+    } else if (sort === 'price-desc') {
+      result.sort((a, b) => (displayPriceOf(b) ?? -Infinity) - (displayPriceOf(a) ?? -Infinity))
+    } else if (sort === 'name') {
+      result.sort((a, b) => a.name.localeCompare(b.name, 'fr'))
     }
-    document.addEventListener('keydown', closeOnEscape)
-    return () => document.removeEventListener('keydown', closeOnEscape)
-  }, [lightbox])
+    return result
+  }, [products, query, categorySlug, minPrice, maxPrice, sort])
 
-  return <>
-    {searchable ? <div className="product-search">
-      <label htmlFor="product-search">Rechercher un équipement</label>
-      <input id="product-search" type="search" value={query} onChange={(event) => setQuery(event.currentTarget.value)} placeholder="Ex. motoculteur, diesel, motopompe…" autoComplete="off" />
-      <p className="product-search-feedback" aria-live="polite">{query ? `${filtered.length} équipement${filtered.length === 1 ? '' : 's'} trouvé${filtered.length === 1 ? '' : 's'}.` : ''}</p>
-    </div> : null}
-    <div className="product-grid">
-      {filtered.map((product) => {
-        const firstImage = product.gallery?.[0]
-        const firstImageUrl = typeof firstImage?.image === 'object' && firstImage.image !== null ? firstImage.image.url : null
-        const categoryName = typeof product.category === 'number' ? 'Équipement' : product.category.name
-        const categorySlug = typeof product.category === 'object' && product.category !== null ? product.category.slug : null
-        const productUrl = categorySlug ? `/produits/${categorySlug}/${product.slug}` : null
-        const isOnPromotion = product.onPromotion === true
-        const promotionalPrice = isOnPromotion && typeof product.promotionalPrice === 'number' ? product.promotionalPrice : null
-        const originalPrice = typeof product.price === 'number' ? product.price : null
-        const displayPrice = promotionalPrice ?? originalPrice
-        const message = encodeURIComponent(`Bonjour, je souhaite avoir des informations sur ${product.name}.`)
-        
-        const handleAddToCart = () => {
-          if (!firstImageUrl) return
-          addToCart({
-            productId: product.id.toString(),
-            name: product.name,
-            category: categoryName,
-            price: displayPrice,
-            priceLabel: product.priceLabel ?? null,
-            image: firstImageUrl,
-            imageAlt: firstImage?.alt ?? '',
-          })
-        }
-        
-        return <article className={`product-card${isOnPromotion ? ' product-card-promo' : ''}`} key={product.id}>
-          {isOnPromotion && <span className="promo-badge">PROMO</span>}
-          {firstImageUrl ? <button className="product-image" type="button" onClick={() => setLightbox({ image: firstImageUrl, alt: firstImage?.alt ?? '' })}><Image src={firstImageUrl} alt={firstImage?.alt ?? ''} fill sizes="(max-width: 760px) 100vw, 50vw" /></button> : <div className="product-image product-image-empty" />}
-          <div className="product-body">
-            <p className="product-type">{categoryName}</p>
-            <h3>{productUrl ? <Link href={productUrl}>{product.name}</Link> : product.name}</h3>
-            {product.description ? <p>{product.description}</p> : null}
-            {product.specifications?.length ? <ul>{product.specifications.map((spec, index) => <li key={`${spec.label}-${index}`}>{spec.label} : {spec.value}</li>)}</ul> : null}
-            {displayPrice ? (
-              <div className="price-container">
-                {isOnPromotion && originalPrice && (
-                  <span className="price-original">{originalPrice.toLocaleString('fr-FR')} FCFA</span>
-                )}
-                <p className="price">
-                  {product.priceLabel ? `${product.priceLabel} ` : ''}
-                  <strong>{displayPrice.toLocaleString('fr-FR')} FCFA</strong>
-                </p>
-              </div>
-            ) : null}
-            {product.gallery && product.gallery.length > 1 ? <div className="product-gallery-thumbs">{product.gallery.slice(1).map((image, index) => {
-              const imageUrl = typeof image.image === 'object' && image.image !== null ? image.image.url : null
-              if (!imageUrl) return null
-              return <button className="product-thumb" type="button" key={`${image.alt}-${index}`} onClick={() => setLightbox({ image: imageUrl, alt: image.alt })}><img src={imageUrl} alt={image.alt} loading="lazy" /></button>
-            })}</div> : null}
-            <div className="product-actions">
-              <button className="button secondary add-to-cart" onClick={handleAddToCart} aria-label={`Ajouter ${product.name} au panier`}>
-                <Plus size={16} />
-                Ajouter au panier
+  const hasActiveFilters = Boolean(query.trim() || categorySlug || minPrice.trim() || maxPrice.trim() || sort !== 'default')
+
+  const resetFilters = () => {
+    setQuery('')
+    setCategorySlug('')
+    setMinPrice('')
+    setMaxPrice('')
+    setSort('default')
+  }
+
+  const filtersCard = showFilters ? (
+    <aside className="catalog-filters-card">
+      <div className="filter-section">
+        <h4>Recherche</h4>
+        <div className="filter-price-row">
+          <Search size={15} color="#6b6b6b" />
+          <input
+            className="filter-search-input"
+            type="search"
+            value={query}
+            onChange={(event) => setQuery(event.currentTarget.value)}
+            placeholder="Mot-clé, modèle…"
+            autoComplete="off"
+          />
+        </div>
+      </div>
+      {categories.length > 0 ? (
+        <div className="filter-section">
+          <h4>Catégorie</h4>
+          <div className="filter-cat-list">
+            <button type="button" className={`filter-cat-btn${categorySlug === '' ? ' active' : ''}`} onClick={() => setCategorySlug('')}>
+              <span>Tous les produits</span>
+              <span className="count">{products.length}</span>
+            </button>
+            {categories.map((category) => (
+              <button
+                key={category.id}
+                type="button"
+                className={`filter-cat-btn${categorySlug === category.slug ? ' active' : ''}`}
+                onClick={() => setCategorySlug(category.slug === categorySlug ? '' : category.slug)}
+              >
+                <span>{category.name}</span>
+                <span className="count">{categoryCounts.get(category.slug) ?? 0}</span>
               </button>
-              {productUrl ? <Link className="product-link" href={productUrl}>Voir la fiche produit <span>→</span></Link> : null}
-              <a className="product-link" href={`https://wa.me/${whatsappNumber}?text=${message}`}>Demander la disponibilité <span>→</span></a>
-            </div>
+            ))}
           </div>
-        </article>
-      })}
+        </div>
+      ) : null}
+      <div className="filter-section">
+        <h4>Prix (FCFA)</h4>
+        <div className="filter-price-row">
+          <input type="number" min="0" inputMode="numeric" placeholder="Min" value={minPrice} onChange={(event) => setMinPrice(event.currentTarget.value)} aria-label="Prix minimum" />
+          <span>à</span>
+          <input type="number" min="0" inputMode="numeric" placeholder="Max" value={maxPrice} onChange={(event) => setMaxPrice(event.currentTarget.value)} aria-label="Prix maximum" />
+        </div>
+      </div>
+      <div className="filter-section">
+        <h4>Trier par</h4>
+        <select className="filter-sort-select" value={sort} onChange={(event) => setSort(event.currentTarget.value as SortMode)} aria-label="Trier les produits">
+          <option value="default">Pertinence</option>
+          <option value="price-asc">Prix croissant</option>
+          <option value="price-desc">Prix décroissant</option>
+          <option value="name">Nom A → Z</option>
+        </select>
+      </div>
+      {hasActiveFilters ? <button type="button" className="filter-reset" onClick={resetFilters}>Réinitialiser les filtres</button> : null}
+    </aside>
+  ) : null
+
+  const results = (
+    <div className="catalog-results">
+      {showFilters ? (
+        <div className="catalog-results-head">
+          <p className="catalog-results-count"><strong>{filtered.length}</strong> équipement{filtered.length > 1 ? 's' : ''} trouvé{filtered.length > 1 ? 's' : ''}</p>
+        </div>
+      ) : null}
+      <div className={`product-grid${compact ? ' product-grid-compact' : ''}`}>
+        {filtered.map((product) => <ProductCard key={product.id} product={product} whatsapp={whatsapp} compact={compact} />)}
+      </div>
+      {filtered.length === 0 ? <p className="promotions-empty">Aucun équipement ne correspond à ces critères.</p> : null}
     </div>
-    {filtered.length === 0 ? <p>Aucun équipement ne correspond à cette recherche.</p> : null}
-    {lightbox ? <div className="image-lightbox" role="presentation" onClick={() => setLightbox(null)}><img src={lightbox.image} alt={lightbox.alt} /><button className="lightbox-close" type="button" aria-label="Fermer l’image" onClick={() => setLightbox(null)}>×</button></div> : null}
-  </>
+  )
+
+  if (!showFilters) return results
+
+  return (
+    <div className="catalog-layout">
+      {filtersCard}
+      {results}
+    </div>
+  )
 }

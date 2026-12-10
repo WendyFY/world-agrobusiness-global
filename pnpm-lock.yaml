@@ -45,6 +45,9 @@ importers:
         specifier: ^0.34.5
         version: 0.34.5
     devDependencies:
+      '@eslint/eslintrc':
+        specifier: 3.3.7
+        version: 3.3.7(supports-color@7.2.0)
       '@types/node':
         specifier: ^22.15.30
         version: 22.20.7

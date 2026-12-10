@@ -18,7 +18,7 @@ export default async function BlogPage() {
       <section className="page-hero">
         <p className="eyebrow">Blog</p>
         <h1>Actualités et conseils</h1>
-        <p className="lead">Découvrez nos articles sur l\'agriculture, l\'élevage et les équipements agro-pastoraux.</p>
+        <p className="lead">Découvrez nos articles sur l’agriculture, l’élevage et les équipements agro-pastoraux.</p>
       </section>
 
       <section className="content-wrap">

@@ -11,20 +11,19 @@ import type { Product } from '@/lib/types'
 type ContentRendererProps = { blocks: ContentBlock[]; settings: SiteSettings; promotionalProducts?: Product[] }
 
 export function ContentRenderer({ blocks, settings, promotionalProducts }: ContentRendererProps) {
-  let heroRendered = false
   return <>
     {blocks.map((block, index) => {
       const key = block.id ?? `${block.blockType}-${index}`
       if (block.blockType === 'hero') {
         const imageUrl = typeof block.image === 'object' && block.image !== null ? block.image.url : null
-        heroRendered = true
         return (
           <Fragment key={key}>
-            <section className="page-hero">
-              {block.eyebrow ? <p className="eyebrow">{block.eyebrow}</p> : null}
-              <h1>{block.heading}</h1>
-              {block.lead ? <p className="lead">{block.lead}</p> : null}
-              {imageUrl ? <figure className="page-image"><Image src={imageUrl} alt={block.alt ?? ''} width={block.image && typeof block.image === 'object' && block.image !== null ? block.image.width ?? 1200 : 1200} height={block.image && typeof block.image === 'object' && block.image !== null ? block.image.height ?? 700 : 700} /></figure> : null}
+            <section className="hero-banner" style={imageUrl ? { backgroundImage: `linear-gradient(115deg, rgba(13,51,35,.92) 0%, rgba(20,83,45,.78) 55%, rgba(28,107,58,.55) 100%), url(${imageUrl})` } : undefined}>
+              <div className="hero-banner-inner">
+                {block.eyebrow ? <p className="eyebrow">{block.eyebrow}</p> : null}
+                <h1>{block.heading}</h1>
+                {block.lead ? <p className="lead">{block.lead}</p> : null}
+              </div>
             </section>
             {promotionalProducts && promotionalProducts.length > 0 && (
               <PromotionsCarousel products={promotionalProducts} whatsapp={settings.whatsapp} />

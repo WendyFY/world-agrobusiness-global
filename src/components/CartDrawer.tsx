@@ -96,18 +96,6 @@ export function CartDrawer() {
 
   return (
     <>
-      {/* Cart Button */}
-      <button
-        className="cart-button"
-        onClick={() => setIsOpen(true)}
-        aria-label={`Ouvrir le panier (${cart.totalItems} article${cart.totalItems > 1 ? 's' : ''})`}
-      >
-        <ShoppingBag size={24} />
-        {cart.totalItems > 0 && (
-          <span className="cart-badge">{cart.totalItems}</span>
-        )}
-      </button>
-
       {/* Drawer Overlay */}
       {isOpen && (
         <div className="cart-overlay" onClick={() => setIsOpen(false)} />

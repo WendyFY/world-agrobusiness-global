@@ -32,7 +32,7 @@ export function BlogCard({ post }: BlogCardProps) {
         </h3>
         {post.excerpt && <p className="blog-card-excerpt">{post.excerpt}</p>}
         <Link href={`/blog/${post.slug}`} className="blog-card-link">
-          Lire l'article <span>→</span>
+          Lire l’article <span>→</span>
         </Link>
       </div>
     </article>

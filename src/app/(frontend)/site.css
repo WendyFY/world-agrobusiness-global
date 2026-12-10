@@ -7,6 +7,7 @@
 @import url('/styles/green-theme.css');
 @import url('/styles/enhancements.css');
 @import url('/styles/slider.css');
+@import url('/styles/marketplace.css');
 
 .hero-art { background-image: linear-gradient(145deg,rgba(9,55,40,.32),rgba(7,56,44,.54)),url('/assets/agriculture-hero.png'); background-size:cover; background-position:center; }
 .page-image { max-height:500px; margin:0 max(6vw,86px); overflow:hidden; }

@@ -25,7 +25,7 @@ export const notifyOrderCreated: CollectionAfterChangeHook = async ({ doc, opera
     if (!to) return doc
 
     const items = Array.isArray(doc.items) ? doc.items : []
-    const lines = items.map((item: any, index: number) =>
+    const lines = items.map((item: { productName?: string; quantity?: number; unitPrice?: number | null }, index: number) =>
       `${index + 1}. ${item.productName} — qté ${item.quantity} — ${item.unitPrice != null ? `${item.unitPrice.toLocaleString('fr-FR')} FCFA` : 'prix sur demande'}`
     )
 

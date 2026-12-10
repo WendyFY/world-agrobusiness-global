@@ -33,7 +33,7 @@ export function Footer({ pages, settings }: FooterProps) {
           <address>{settings.address}</address>
         </div>
       </div>
-      <div className="footer-bottom"><p>© {new Date().getFullYear()} {settings.companyName}</p><span className="footer-tag">Cultiver l'avenir</span></div>
+      <div className="footer-bottom"><p>© {new Date().getFullYear()} {settings.companyName}</p><span className="footer-tag">Cultiver l’avenir</span></div>
     </footer>
   )
 }
