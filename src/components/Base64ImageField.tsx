@@ -36,7 +36,13 @@ export const Base64ImageField: TextFieldClientComponent = ({ path, field }) => {
     <div className="base64-image-field">
       <label htmlFor={inputId}>{typeof field.label === 'string' ? field.label : path}</label>
       <input id={inputId} type="file" accept={ACCEPTED_TYPES.join(',')} onChange={(event) => handleFile(event.currentTarget.files?.[0])} />
-      {imageValue ? <div className="base64-image-preview"><img src={imageValue} alt="Aperçu de l’image sélectionnée" /><button type="button" onClick={() => setValue('')}>Supprimer l’image</button></div> : null}
+      {imageValue ? (
+        <div className="base64-image-preview">
+          {/* eslint-disable-next-line @next/next/no-img-element -- data URL preview cannot use next/image */}
+          <img src={imageValue} alt="Aperçu de l’image sélectionnée" />
+          <button type="button" onClick={() => setValue('')}>Supprimer l’image</button>
+        </div>
+      ) : null}
       {error ? <p role="alert">{error}</p> : null}
       <small>L’image est encodée en Base64 puis enregistrée dans PostgreSQL.</small>
     </div>
