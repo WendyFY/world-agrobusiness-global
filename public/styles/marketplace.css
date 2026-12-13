@@ -285,6 +285,11 @@ body {
 .mkt-nav a.mkt-nav-promo { color: var(--mkt-red); }
 .mkt-nav a.mkt-nav-promo:hover { color: var(--mkt-red); border-bottom-color: var(--mkt-red); }
 
+/* Dropdown catégories (mobile) — transparent en desktop */
+.mkt-nav-cats,
+.mkt-nav-cats-list { display: contents; }
+.mkt-nav-cats-toggle { display: none; }
+
 /* ---------- Hero carrousel ---------- */
 .hero-carousel {
   position: relative;
@@ -1021,7 +1026,7 @@ body {
 }
 
 @media (max-width: 960px) {
-  .mkt-topbar-hide-mobile { display: none; }
+  .mkt-topbar .mkt-topbar-hide-mobile { display: none; }
   .mkt-topbar-inner { justify-content: center; }
   .mkt-topbar-left,
   .mkt-topbar-right { gap: 8px 14px; }
@@ -1038,7 +1043,7 @@ body {
 }
 
 @media (max-width: 720px) {
-  .mkt-topbar-hide-mobile { display: none; }
+  .mkt-topbar .mkt-topbar-hide-mobile { display: none; }
   .mkt-topbar-inner { justify-content: center; }
   .mkt-header-row { flex-wrap: wrap; gap: 12px; padding: 10px 16px; }
   .mkt-brand { order: 1; }
@@ -1051,6 +1056,28 @@ body {
   .mkt-nav-inner { flex-direction: column; align-items: stretch; padding: 8px 16px 14px; overflow: visible; }
   .mkt-nav a { border-bottom: 0; border-left: 3px solid transparent; padding: 10px 8px; }
   .mkt-nav a:hover { border-bottom: 0; border-left-color: var(--mkt-orange); }
+  .mkt-wa-btn { display: none; }
+  .mkt-nav-cats { display: block; width: 100%; }
+  .mkt-nav-cats-toggle {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 8px;
+    border: 0;
+    border-left: 3px solid transparent;
+    background: none;
+    font: 600 13px "DM Sans", sans-serif;
+    color: #333;
+    cursor: pointer;
+    text-align: left;
+  }
+  .mkt-nav-cats-toggle:hover { border-left-color: var(--mkt-orange); color: var(--mkt-orange); }
+  .mkt-nav-cats-toggle svg { transition: transform .2s ease; }
+  .mkt-nav-cats-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
+  .mkt-nav-cats-list { display: none; }
+  .mkt-nav-cats-list.open { display: flex; flex-direction: column; }
+  .mkt-nav-cats-list a { padding-left: 20px; }
   .hero-carousel { height: 400px; }
   .hero-slide h1 { font-size: clamp(28px, 8vw, 38px); }
   .cat-tiles-section { margin-top: -22px; padding: 0 16px; }
