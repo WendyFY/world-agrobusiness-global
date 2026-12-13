@@ -1,9 +1,9 @@
 'use client'
 
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
-import { useState, type FormEvent } from 'react'
-import { Mail, MapPin, Menu, MessageCircle, Phone, Search, ShoppingBag, X } from 'lucide-react'
+import { usePathname, useRouter } from 'next/navigation'
+import { useEffect, useState, type FormEvent } from 'react'
+import { ChevronDown, Mail, MapPin, Menu, MessageCircle, Phone, Search, ShoppingBag, X } from 'lucide-react'
 import { useCart } from '@/contexts/CartContext'
 import type { CatalogCategory } from '@/components/ProductCatalog'
 import type { SitePage, SiteSettings } from '@/lib/types'
@@ -18,9 +18,22 @@ const routeFor = (slug: string): string => slug === 'accueil' ? '/' : `/${slug}`
 
 export function Header({ pages, settings, categories }: HeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false)
+  const [catsOpen, setCatsOpen] = useState(false)
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState('')
   const router = useRouter()
+  const pathname = usePathname()
+
+  useEffect(() => {
+    setMenuOpen(false)
+    setCatsOpen(false)
+  }, [pathname])
+
+  const closeMenu = () => {
+    setMenuOpen(false)
+    setCatsOpen(false)
+  }
+
   const { cart, setIsOpen } = useCart()
 
   const whatsappNumber = settings.whatsapp.replace(/\D/g, '')
@@ -34,7 +47,7 @@ export function Header({ pages, settings, categories }: HeaderProps) {
     if (category) params.set('category', category)
     const suffix = params.toString()
     router.push(suffix ? `/catalogue?${suffix}` : '/catalogue')
-    setMenuOpen(false)
+    closeMenu()
   }
 
   const navPages = pages.filter((page) => !['a-propos', 'contact', 'services'].includes(page.slug))
@@ -66,7 +79,7 @@ export function Header({ pages, settings, categories }: HeaderProps) {
 
           <form className="mkt-search" onSubmit={handleSearch} role="search">
             <select value={category} onChange={(event) => setCategory(event.currentTarget.value)} aria-label="Catégorie de recherche">
-              <option value="">Toutes catégories</option>
+              <option value="">catégories</option>
               {categories.map((cat) => <option key={cat.id} value={cat.slug}>{cat.name}</option>)}
             </select>
             <input
@@ -106,10 +119,29 @@ export function Header({ pages, settings, categories }: HeaderProps) {
           </div>
         </div>
 
-        <nav className={`mkt-nav${menuOpen ? ' open' : ''}`} aria-label="Navigation principale">
+        <nav
+          className={`mkt-nav${menuOpen ? ' open' : ''}`}
+          aria-label="Navigation principale"
+          onClick={(event) => {
+            if (event.target instanceof Element && event.target.closest('a')) closeMenu()
+          }}
+        >
           <div className="mkt-nav-inner">
             <Link href="/catalogue">Tous les produits</Link>
-            {categories.map((cat) => <Link key={cat.id} href={`/produits/${cat.slug}`}>{cat.name}</Link>)}
+            <div className="mkt-nav-cats">
+              <button
+                className="mkt-nav-cats-toggle"
+                type="button"
+                aria-expanded={catsOpen}
+                onClick={() => setCatsOpen((isOpen) => !isOpen)}
+              >
+                Catégories
+                <ChevronDown size={14} />
+              </button>
+              <div className={`mkt-nav-cats-list${catsOpen ? ' open' : ''}`}>
+                {categories.map((cat) => <Link key={cat.id} href={`/produits/${cat.slug}`}>{cat.name}</Link>)}
+              </div>
+            </div>
             <Link href="/services">Tous les services</Link>
             {navPages.map((page) => <Link key={page.id} href={routeFor(page.slug)}>{page.title}</Link>)}
             <Link href="/a-propos">À propos</Link>
