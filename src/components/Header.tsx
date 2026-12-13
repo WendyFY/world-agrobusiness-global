@@ -45,11 +45,11 @@ export function Header({ pages, settings, categories }: HeaderProps) {
         <div className="mkt-topbar-inner">
           <div className="mkt-topbar-left">
             <a href={`tel:${settings.phone.replace(/\s/g, '')}`}><Phone size={13} /> {settings.phone}</a>
-            <a className="mkt-topbar-hide-mobile" href={`mailto:${settings.email}`}><Mail size={13} /> {settings.email}</a>
+            <a href={`mailto:${settings.email}`}><Mail size={13} /> {settings.email}</a>
             <span className="mkt-topbar-hide-mobile"><MapPin size={13} /> Yaoundé, Cameroun</span>
           </div>
           <div className="mkt-topbar-right">
-            <a href={whatsappHref} target="_blank" rel="noreferrer"><MessageCircle size={13} /> WhatsApp : {settings.whatsapp}</a>
+            <a className="mkt-topbar-hide-mobile" href={whatsappHref} target="_blank" rel="noreferrer"><MessageCircle size={13} /> WhatsApp : {settings.whatsapp}</a>
           </div>
         </div>
       </div>
@@ -82,7 +82,7 @@ export function Header({ pages, settings, categories }: HeaderProps) {
 
           <div className="mkt-header-actions">
             <button
-              className="mkt-cart-btn cart-button"
+              className="cart-button"
               type="button"
               onClick={() => setIsOpen(true)}
               aria-label={`Ouvrir le panier (${cart.totalItems} article${cart.totalItems > 1 ? 's' : ''})`}
