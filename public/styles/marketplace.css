@@ -18,9 +18,14 @@
   --mkt-radius: 8px;
 }
 
+html {
+  overflow-x: clip;
+}
+
 body {
   background: var(--mkt-bg);
   color: var(--mkt-ink);
+  overflow-x: clip;
 }
 
 /* ---------- Top bar utilitaire ---------- */
@@ -37,14 +42,19 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  flex-wrap: wrap;
+  row-gap: 4px;
+  column-gap: 16px;
+  min-width: 0;
 }
 
 .mkt-topbar-left,
 .mkt-topbar-right {
   display: flex;
   align-items: center;
-  gap: 18px;
+  flex-wrap: wrap;
+  row-gap: 4px;
+  gap: 8px 18px;
   min-width: 0;
 }
 
@@ -54,11 +64,13 @@ body {
   align-items: center;
   gap: 6px;
   white-space: nowrap;
+  min-width: 0;
 }
 
 .mkt-topbar a:hover { color: #fff; }
 .mkt-topbar svg { width: 13px; height: 13px; }
 .mkt-topbar .mkt-topbar-hide-mobile { display: inline-flex; }
+.mkt-topbar-right:empty { display: none; }
 
 /* ---------- Header principal ---------- */
 .mkt-header {
@@ -113,6 +125,7 @@ body {
 /* ---------- Recherche globale ---------- */
 .mkt-search {
   flex: 1;
+  min-width: 0;
   display: flex;
   max-width: 640px;
   height: 44px;
@@ -971,10 +984,11 @@ body {
 .cms-cta { padding: 48px clamp(16px, 4vw, 40px); }
 
 /* ---------- CTA flottant WhatsApp ---------- */
+/* Positionné au-dessus du bouton flottant panier (bas-droite) pour éviter le chevauchement */
 .wa-float {
   position: fixed;
-  right: 22px;
-  bottom: 22px;
+  right: 28px;
+  bottom: 102px;
   z-index: 80;
   width: 56px;
   height: 56px;
@@ -1004,6 +1018,13 @@ body {
   .filter-cat-list { flex-direction: row; flex-wrap: wrap; max-height: none; }
   .filter-cat-btn { padding: 6px 10px; border: 1px solid var(--mkt-line); border-radius: 20px; }
   .filter-cat-btn.active { border-color: var(--mkt-orange); }
+}
+
+@media (max-width: 960px) {
+  .mkt-topbar-hide-mobile { display: none; }
+  .mkt-topbar-inner { justify-content: center; }
+  .mkt-topbar-left,
+  .mkt-topbar-right { gap: 8px 14px; }
 }
 
 @media (max-width: 860px) {
@@ -1039,8 +1060,13 @@ body {
   .promo-carousel-track .mkt-card { flex-basis: 200px; }
   .promo-carousel-nav { display: none; }
   .page-hero { padding: 24px 16px 20px; }
-  .products-wrap, .section-copy, .section-cards, .cms-cta { padding-left: 16px; padding-right: 16px; }
+  .products-wrap, .section-copy, .section-cards, .cms-cta,
+  .breadcrumb, .contact-form-section {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
   .catalog-layout { padding: 18px 16px 48px; gap: 16px; }
+  .wa-float { right: 20px; bottom: 92px; }
 }
 
 @media (max-width: 420px) {
@@ -1304,4 +1330,19 @@ body {
   .contact-form { padding: 22px 18px; }
   .form-row { grid-template-columns: 1fr; }
   .contact-form-whatsapp { flex-direction: column; align-items: stretch; text-align: center; }
+}
+
+/* ---------- Sécurité mobile : éviter tout débordement horizontal ---------- */
+@media (max-width: 720px) {
+  .footer-contact a,
+  .footer-intro,
+  .blog-card-excerpt,
+  .product-detail-description,
+  .product-detail-specs th,
+  .product-detail-specs td {
+    overflow-wrap: anywhere;
+  }
+
+  .mkt-topbar { font-size: 11px; }
+  .mkt-topbar-inner { padding: 6px 12px; }
 }
