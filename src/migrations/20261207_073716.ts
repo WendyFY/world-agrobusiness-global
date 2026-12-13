@@ -65,38 +65,6 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"block_name" varchar
   );
   
-  CREATE TABLE "product_categories" (
-  	"id" serial PRIMARY KEY NOT NULL,
-  	"name" varchar NOT NULL,
-  	"slug" varchar NOT NULL,
-  	"description" varchar,
-  	"image_id" integer,
-  	"sort_order" numeric DEFAULT 0 NOT NULL,
-  	"published" boolean DEFAULT true NOT NULL,
-  	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
-  	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL
-  );
-  
-  CREATE TABLE "services_gallery" (
-  	"_order" integer NOT NULL,
-  	"_parent_id" integer NOT NULL,
-  	"id" varchar PRIMARY KEY NOT NULL,
-  	"image_id" integer NOT NULL,
-  	"alt" varchar NOT NULL
-  );
-  
-  CREATE TABLE "services" (
-  	"id" serial PRIMARY KEY NOT NULL,
-  	"name" varchar NOT NULL,
-  	"slug" varchar NOT NULL,
-  	"description" varchar NOT NULL,
-  	"whatsapp" varchar,
-  	"sort_order" numeric DEFAULT 0 NOT NULL,
-  	"published" boolean DEFAULT true NOT NULL,
-  	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
-  	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL
-  );
-  
   CREATE TABLE "blog_categories" (
   	"id" serial PRIMARY KEY NOT NULL,
   	"name" varchar NOT NULL,
@@ -238,7 +206,8 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   ALTER TABLE "pages_blocks_hero" ADD COLUMN "alt" varchar;
   ALTER TABLE "pages_blocks_image" ADD COLUMN "image_id" integer NOT NULL;
   ALTER TABLE "products_gallery" ADD COLUMN "image_id" integer NOT NULL;
-  ALTER TABLE "products" ADD COLUMN "category_id" integer NOT NULL;
+  ALTER TABLE "product_categories" ADD COLUMN "image_id" integer;
+  ALTER TABLE "services_gallery" ADD COLUMN "image_id" integer NOT NULL;
   ALTER TABLE "products" ADD COLUMN "on_promotion" boolean DEFAULT false;
   ALTER TABLE "products" ADD COLUMN "promotional_price" numeric;
   ALTER TABLE "payload_locked_documents_rels" ADD COLUMN "media_id" integer;
@@ -258,7 +227,6 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   ALTER TABLE "pages_blocks_projects" ADD CONSTRAINT "pages_blocks_projects_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "product_categories" ADD CONSTRAINT "product_categories_image_id_media_id_fk" FOREIGN KEY ("image_id") REFERENCES "public"."media"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "services_gallery" ADD CONSTRAINT "services_gallery_image_id_media_id_fk" FOREIGN KEY ("image_id") REFERENCES "public"."media"("id") ON DELETE set null ON UPDATE no action;
-  ALTER TABLE "services_gallery" ADD CONSTRAINT "services_gallery_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."services"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "blog" ADD CONSTRAINT "blog_category_id_blog_categories_id_fk" FOREIGN KEY ("category_id") REFERENCES "public"."blog_categories"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "blog" ADD CONSTRAINT "blog_featured_image_id_media_id_fk" FOREIGN KEY ("featured_image_id") REFERENCES "public"."media"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "testimonials" ADD CONSTRAINT "testimonials_avatar_id_media_id_fk" FOREIGN KEY ("avatar_id") REFERENCES "public"."media"("id") ON DELETE set null ON UPDATE no action;
@@ -267,6 +235,19 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   ALTER TABLE "projects" ADD CONSTRAINT "projects_category_id_project_categories_id_fk" FOREIGN KEY ("category_id") REFERENCES "public"."project_categories"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "orders_items" ADD CONSTRAINT "orders_items_product_id_products_id_fk" FOREIGN KEY ("product_id") REFERENCES "public"."products"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "orders_items" ADD CONSTRAINT "orders_items_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."orders"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_media_fk" FOREIGN KEY ("media_id") REFERENCES "public"."media"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_product_categories_fk" FOREIGN KEY ("product_categories_id") REFERENCES "public"."product_categories"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_services_fk" FOREIGN KEY ("services_id") REFERENCES "public"."services"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_blog_categories_fk" FOREIGN KEY ("blog_categories_id") REFERENCES "public"."blog_categories"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_blog_fk" FOREIGN KEY ("blog_id") REFERENCES "public"."blog"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_testimonials_fk" FOREIGN KEY ("testimonials_id") REFERENCES "public"."testimonials"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_project_categories_fk" FOREIGN KEY ("project_categories_id") REFERENCES "public"."project_categories"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_projects_fk" FOREIGN KEY ("projects_id") REFERENCES "public"."projects"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_orders_fk" FOREIGN KEY ("orders_id") REFERENCES "public"."orders"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_contact_messages_fk" FOREIGN KEY ("contact_messages_id") REFERENCES "public"."contact_messages"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_promo_codes_fk" FOREIGN KEY ("promo_codes_id") REFERENCES "public"."promo_codes"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_newsletter_subscribers_fk" FOREIGN KEY ("newsletter_subscribers_id") REFERENCES "public"."newsletter_subscribers"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "site_settings" ADD CONSTRAINT "site_settings_logo_id_media_id_fk" FOREIGN KEY ("logo_id") REFERENCES "public"."media"("id") ON DELETE set null ON UPDATE no action;
   CREATE INDEX "media_source_file_idx" ON "media" USING btree ("source_file");
   CREATE INDEX "media_updated_at_idx" ON "media" USING btree ("updated_at");
   CREATE INDEX "media_created_at_idx" ON "media" USING btree ("created_at");
@@ -280,16 +261,8 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "pages_blocks_projects_order_idx" ON "pages_blocks_projects" USING btree ("_order");
   CREATE INDEX "pages_blocks_projects_parent_id_idx" ON "pages_blocks_projects" USING btree ("_parent_id");
   CREATE INDEX "pages_blocks_projects_path_idx" ON "pages_blocks_projects" USING btree ("_path");
-  CREATE UNIQUE INDEX "product_categories_slug_idx" ON "product_categories" USING btree ("slug");
   CREATE INDEX "product_categories_image_idx" ON "product_categories" USING btree ("image_id");
-  CREATE INDEX "product_categories_updated_at_idx" ON "product_categories" USING btree ("updated_at");
-  CREATE INDEX "product_categories_created_at_idx" ON "product_categories" USING btree ("created_at");
-  CREATE INDEX "services_gallery_order_idx" ON "services_gallery" USING btree ("_order");
-  CREATE INDEX "services_gallery_parent_id_idx" ON "services_gallery" USING btree ("_parent_id");
   CREATE INDEX "services_gallery_image_idx" ON "services_gallery" USING btree ("image_id");
-  CREATE UNIQUE INDEX "services_slug_idx" ON "services" USING btree ("slug");
-  CREATE INDEX "services_updated_at_idx" ON "services" USING btree ("updated_at");
-  CREATE INDEX "services_created_at_idx" ON "services" USING btree ("created_at");
   CREATE UNIQUE INDEX "blog_categories_slug_idx" ON "blog_categories" USING btree ("slug");
   CREATE INDEX "blog_categories_updated_at_idx" ON "blog_categories" USING btree ("updated_at");
   CREATE INDEX "blog_categories_created_at_idx" ON "blog_categories" USING btree ("created_at");
@@ -328,20 +301,6 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   ALTER TABLE "pages_blocks_hero" ADD CONSTRAINT "pages_blocks_hero_image_id_media_id_fk" FOREIGN KEY ("image_id") REFERENCES "public"."media"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "pages_blocks_image" ADD CONSTRAINT "pages_blocks_image_image_id_media_id_fk" FOREIGN KEY ("image_id") REFERENCES "public"."media"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "products_gallery" ADD CONSTRAINT "products_gallery_image_id_media_id_fk" FOREIGN KEY ("image_id") REFERENCES "public"."media"("id") ON DELETE set null ON UPDATE no action;
-  ALTER TABLE "products" ADD CONSTRAINT "products_category_id_product_categories_id_fk" FOREIGN KEY ("category_id") REFERENCES "public"."product_categories"("id") ON DELETE set null ON UPDATE no action;
-  ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_media_fk" FOREIGN KEY ("media_id") REFERENCES "public"."media"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_product_categories_fk" FOREIGN KEY ("product_categories_id") REFERENCES "public"."product_categories"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_services_fk" FOREIGN KEY ("services_id") REFERENCES "public"."services"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_blog_categories_fk" FOREIGN KEY ("blog_categories_id") REFERENCES "public"."blog_categories"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_blog_fk" FOREIGN KEY ("blog_id") REFERENCES "public"."blog"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_testimonials_fk" FOREIGN KEY ("testimonials_id") REFERENCES "public"."testimonials"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_project_categories_fk" FOREIGN KEY ("project_categories_id") REFERENCES "public"."project_categories"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_projects_fk" FOREIGN KEY ("projects_id") REFERENCES "public"."projects"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_orders_fk" FOREIGN KEY ("orders_id") REFERENCES "public"."orders"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_contact_messages_fk" FOREIGN KEY ("contact_messages_id") REFERENCES "public"."contact_messages"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_promo_codes_fk" FOREIGN KEY ("promo_codes_id") REFERENCES "public"."promo_codes"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_newsletter_subscribers_fk" FOREIGN KEY ("newsletter_subscribers_id") REFERENCES "public"."newsletter_subscribers"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "site_settings" ADD CONSTRAINT "site_settings_logo_id_media_id_fk" FOREIGN KEY ("logo_id") REFERENCES "public"."media"("id") ON DELETE set null ON UPDATE no action;
   CREATE INDEX "pages_blocks_hero_image_idx" ON "pages_blocks_hero" USING btree ("image_id");
   CREATE INDEX "pages_blocks_image_image_idx" ON "pages_blocks_image" USING btree ("image_id");
   CREATE INDEX "products_gallery_image_idx" ON "products_gallery" USING btree ("image_id");
@@ -363,38 +322,18 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   ALTER TABLE "pages_blocks_hero" DROP COLUMN "image_alt";
   ALTER TABLE "pages_blocks_image" DROP COLUMN "image_base64";
   ALTER TABLE "products_gallery" DROP COLUMN "image_base64";
-  ALTER TABLE "products" DROP COLUMN "category";
+  ALTER TABLE "product_categories" DROP COLUMN "image_base64";
+  ALTER TABLE "product_categories" DROP COLUMN "image_alt";
+  ALTER TABLE "services_gallery" DROP COLUMN "image_base64";
   ALTER TABLE "site_settings" DROP COLUMN "logo_base64";
-  ALTER TABLE "site_settings" DROP COLUMN "logo_alt";
-  DROP TYPE "public"."enum_products_category";`)
+  ALTER TABLE "site_settings" DROP COLUMN "logo_alt";`)
 }
 
 export async function down({ db, payload, req }: MigrateDownArgs): Promise<void> {
   await db.execute(sql`
-   CREATE TYPE "public"."enum_products_category" AS ENUM('motoculteur', 'motopompe', 'irrigation', 'autre');
-  ALTER TABLE "media" DISABLE ROW LEVEL SECURITY;
-  ALTER TABLE "pages_blocks_testimonials" DISABLE ROW LEVEL SECURITY;
-  ALTER TABLE "pages_blocks_projects" DISABLE ROW LEVEL SECURITY;
-  ALTER TABLE "product_categories" DISABLE ROW LEVEL SECURITY;
-  ALTER TABLE "services_gallery" DISABLE ROW LEVEL SECURITY;
-  ALTER TABLE "services" DISABLE ROW LEVEL SECURITY;
-  ALTER TABLE "blog_categories" DISABLE ROW LEVEL SECURITY;
-  ALTER TABLE "blog" DISABLE ROW LEVEL SECURITY;
-  ALTER TABLE "testimonials" DISABLE ROW LEVEL SECURITY;
-  ALTER TABLE "project_categories" DISABLE ROW LEVEL SECURITY;
-  ALTER TABLE "projects_gallery" DISABLE ROW LEVEL SECURITY;
-  ALTER TABLE "projects" DISABLE ROW LEVEL SECURITY;
-  ALTER TABLE "orders_items" DISABLE ROW LEVEL SECURITY;
-  ALTER TABLE "orders" DISABLE ROW LEVEL SECURITY;
-  ALTER TABLE "contact_messages" DISABLE ROW LEVEL SECURITY;
-  ALTER TABLE "promo_codes" DISABLE ROW LEVEL SECURITY;
-  ALTER TABLE "newsletter_subscribers" DISABLE ROW LEVEL SECURITY;
-  DROP TABLE "media" CASCADE;
+   DROP TABLE "media" CASCADE;
   DROP TABLE "pages_blocks_testimonials" CASCADE;
   DROP TABLE "pages_blocks_projects" CASCADE;
-  DROP TABLE "product_categories" CASCADE;
-  DROP TABLE "services_gallery" CASCADE;
-  DROP TABLE "services" CASCADE;
   DROP TABLE "blog_categories" CASCADE;
   DROP TABLE "blog" CASCADE;
   DROP TABLE "testimonials" CASCADE;
@@ -407,39 +346,81 @@ export async function down({ db, payload, req }: MigrateDownArgs): Promise<void>
   DROP TABLE "promo_codes" CASCADE;
   DROP TABLE "newsletter_subscribers" CASCADE;
   ALTER TABLE "pages_blocks_hero" DROP CONSTRAINT "pages_blocks_hero_image_id_media_id_fk";
-  
   ALTER TABLE "pages_blocks_image" DROP CONSTRAINT "pages_blocks_image_image_id_media_id_fk";
-  
   ALTER TABLE "products_gallery" DROP CONSTRAINT "products_gallery_image_id_media_id_fk";
-  
-  ALTER TABLE "products" DROP CONSTRAINT "products_category_id_product_categories_id_fk";
-  
+  ALTER TABLE "product_categories" DROP CONSTRAINT "product_categories_image_id_media_id_fk";
+  ALTER TABLE "services_gallery" DROP CONSTRAINT "services_gallery_image_id_media_id_fk";
+  ALTER TABLE "blog" DROP CONSTRAINT "blog_category_id_blog_categories_id_fk";
+  ALTER TABLE "blog" DROP CONSTRAINT "blog_featured_image_id_media_id_fk";
+  ALTER TABLE "testimonials" DROP CONSTRAINT "testimonials_avatar_id_media_id_fk";
+  ALTER TABLE "projects_gallery" DROP CONSTRAINT "projects_gallery_image_id_media_id_fk";
+  ALTER TABLE "projects_gallery" DROP CONSTRAINT "projects_gallery_parent_id_fk";
+  ALTER TABLE "projects" DROP CONSTRAINT "projects_category_id_project_categories_id_fk";
+  ALTER TABLE "orders_items" DROP CONSTRAINT "orders_items_product_id_products_id_fk";
+  ALTER TABLE "orders_items" DROP CONSTRAINT "orders_items_parent_id_fk";
   ALTER TABLE "payload_locked_documents_rels" DROP CONSTRAINT "payload_locked_documents_rels_media_fk";
-  
   ALTER TABLE "payload_locked_documents_rels" DROP CONSTRAINT "payload_locked_documents_rels_product_categories_fk";
-  
   ALTER TABLE "payload_locked_documents_rels" DROP CONSTRAINT "payload_locked_documents_rels_services_fk";
-  
   ALTER TABLE "payload_locked_documents_rels" DROP CONSTRAINT "payload_locked_documents_rels_blog_categories_fk";
-  
   ALTER TABLE "payload_locked_documents_rels" DROP CONSTRAINT "payload_locked_documents_rels_blog_fk";
-  
   ALTER TABLE "payload_locked_documents_rels" DROP CONSTRAINT "payload_locked_documents_rels_testimonials_fk";
-  
   ALTER TABLE "payload_locked_documents_rels" DROP CONSTRAINT "payload_locked_documents_rels_project_categories_fk";
-  
   ALTER TABLE "payload_locked_documents_rels" DROP CONSTRAINT "payload_locked_documents_rels_projects_fk";
-  
   ALTER TABLE "payload_locked_documents_rels" DROP CONSTRAINT "payload_locked_documents_rels_orders_fk";
-  
   ALTER TABLE "payload_locked_documents_rels" DROP CONSTRAINT "payload_locked_documents_rels_contact_messages_fk";
-  
   ALTER TABLE "payload_locked_documents_rels" DROP CONSTRAINT "payload_locked_documents_rels_promo_codes_fk";
-  
   ALTER TABLE "payload_locked_documents_rels" DROP CONSTRAINT "payload_locked_documents_rels_newsletter_subscribers_fk";
-  
   ALTER TABLE "site_settings" DROP CONSTRAINT "site_settings_logo_id_media_id_fk";
-  
+  DROP INDEX "media_source_file_idx";
+  DROP INDEX "media_updated_at_idx";
+  DROP INDEX "media_created_at_idx";
+  DROP INDEX "media_filename_idx";
+  DROP INDEX "media_sizes_thumbnail_sizes_thumbnail_filename_idx";
+  DROP INDEX "media_sizes_card_sizes_card_filename_idx";
+  DROP INDEX "media_sizes_tablet_sizes_tablet_filename_idx";
+  DROP INDEX "pages_blocks_testimonials_order_idx";
+  DROP INDEX "pages_blocks_testimonials_parent_id_idx";
+  DROP INDEX "pages_blocks_testimonials_path_idx";
+  DROP INDEX "pages_blocks_projects_order_idx";
+  DROP INDEX "pages_blocks_projects_parent_id_idx";
+  DROP INDEX "pages_blocks_projects_path_idx";
+  DROP INDEX "product_categories_image_idx";
+  DROP INDEX "services_gallery_image_idx";
+  DROP INDEX "blog_categories_slug_idx";
+  DROP INDEX "blog_categories_updated_at_idx";
+  DROP INDEX "blog_categories_created_at_idx";
+  DROP INDEX "blog_slug_idx";
+  DROP INDEX "blog_category_idx";
+  DROP INDEX "blog_featured_image_idx";
+  DROP INDEX "blog_updated_at_idx";
+  DROP INDEX "blog_created_at_idx";
+  DROP INDEX "testimonials_avatar_idx";
+  DROP INDEX "testimonials_updated_at_idx";
+  DROP INDEX "testimonials_created_at_idx";
+  DROP INDEX "project_categories_slug_idx";
+  DROP INDEX "project_categories_updated_at_idx";
+  DROP INDEX "project_categories_created_at_idx";
+  DROP INDEX "projects_gallery_order_idx";
+  DROP INDEX "projects_gallery_parent_id_idx";
+  DROP INDEX "projects_gallery_image_idx";
+  DROP INDEX "projects_slug_idx";
+  DROP INDEX "projects_category_idx";
+  DROP INDEX "projects_updated_at_idx";
+  DROP INDEX "projects_created_at_idx";
+  DROP INDEX "orders_items_order_idx";
+  DROP INDEX "orders_items_parent_id_idx";
+  DROP INDEX "orders_items_product_idx";
+  DROP INDEX "orders_reference_idx";
+  DROP INDEX "orders_updated_at_idx";
+  DROP INDEX "orders_created_at_idx";
+  DROP INDEX "contact_messages_updated_at_idx";
+  DROP INDEX "contact_messages_created_at_idx";
+  DROP INDEX "promo_codes_code_idx";
+  DROP INDEX "promo_codes_updated_at_idx";
+  DROP INDEX "promo_codes_created_at_idx";
+  DROP INDEX "newsletter_subscribers_email_idx";
+  DROP INDEX "newsletter_subscribers_updated_at_idx";
+  DROP INDEX "newsletter_subscribers_created_at_idx";
   DROP INDEX "pages_blocks_hero_image_idx";
   DROP INDEX "pages_blocks_image_image_idx";
   DROP INDEX "products_gallery_image_idx";
@@ -461,14 +442,17 @@ export async function down({ db, payload, req }: MigrateDownArgs): Promise<void>
   ALTER TABLE "pages_blocks_hero" ADD COLUMN "image_alt" varchar;
   ALTER TABLE "pages_blocks_image" ADD COLUMN "image_base64" varchar NOT NULL;
   ALTER TABLE "products_gallery" ADD COLUMN "image_base64" varchar NOT NULL;
-  ALTER TABLE "products" ADD COLUMN "category" "enum_products_category" NOT NULL;
+  ALTER TABLE "product_categories" ADD COLUMN "image_base64" varchar;
+  ALTER TABLE "product_categories" ADD COLUMN "image_alt" varchar;
+  ALTER TABLE "services_gallery" ADD COLUMN "image_base64" varchar NOT NULL;
   ALTER TABLE "site_settings" ADD COLUMN "logo_base64" varchar;
   ALTER TABLE "site_settings" ADD COLUMN "logo_alt" varchar;
   ALTER TABLE "pages_blocks_hero" DROP COLUMN "image_id";
   ALTER TABLE "pages_blocks_hero" DROP COLUMN "alt";
   ALTER TABLE "pages_blocks_image" DROP COLUMN "image_id";
   ALTER TABLE "products_gallery" DROP COLUMN "image_id";
-  ALTER TABLE "products" DROP COLUMN "category_id";
+  ALTER TABLE "product_categories" DROP COLUMN "image_id";
+  ALTER TABLE "services_gallery" DROP COLUMN "image_id";
   ALTER TABLE "products" DROP COLUMN "on_promotion";
   ALTER TABLE "products" DROP COLUMN "promotional_price";
   ALTER TABLE "payload_locked_documents_rels" DROP COLUMN "media_id";
