@@ -18,7 +18,7 @@ export const ContentBlocks: Block[] = [
       {
         name: 'image',
         type: 'text',
-        maxLength: 5_000_000,
+        maxLength: 6_000_000,
         admin: {
           components: { Field: '@/components/Base64ImageField#Base64ImageField' },
           description: 'Image de la bannière',
@@ -100,7 +100,7 @@ export const ContentBlocks: Block[] = [
         name: 'image',
         type: 'text',
         required: true,
-        maxLength: 5_000_000,
+        maxLength: 6_000_000,
         admin: {
           components: { Field: '@/components/Base64ImageField#Base64ImageField' },
           description: 'Image à afficher',

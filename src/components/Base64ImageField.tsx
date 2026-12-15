@@ -4,7 +4,7 @@ import { useField } from '@payloadcms/ui'
 import type { TextFieldClientComponent } from 'payload'
 import { useId, useState } from 'react'
 
-const MAX_IMAGE_BYTES = 3 * 1024 * 1024
+const MAX_IMAGE_BYTES = 4 * 1024 * 1024
 const ACCEPTED_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif']
 
 export const Base64ImageField: TextFieldClientComponent = ({ path, field }) => {
@@ -21,7 +21,7 @@ export const Base64ImageField: TextFieldClientComponent = ({ path, field }) => {
       return
     }
     if (file.size > MAX_IMAGE_BYTES) {
-      setError('La taille maximale est de 3 Mo par image.')
+      setError('La taille maximale est de 4 Mo par image.')
       return
     }
     const reader = new FileReader()

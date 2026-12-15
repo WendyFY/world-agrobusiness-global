@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "cross-env NODE_OPTIONS=--no-warnings next build",
-    "start": "next start",
+    "start": "cross-env NODE_OPTIONS=--max-old-space-size=1024 next start",
     "payload": "cross-env NODE_OPTIONS=--no-warnings payload",
     "generate:types": "payload generate:types",
     "migrate:create": "payload migrate:create",

@@ -23,7 +23,7 @@ export const Testimonials: CollectionConfig = {
     {
       name: 'avatar',
       type: 'text',
-      maxLength: 5_000_000,
+      maxLength: 6_000_000,
       label: 'Photo de l\'auteur',
       admin: {
         components: { Field: '@/components/Base64ImageField#Base64ImageField' },

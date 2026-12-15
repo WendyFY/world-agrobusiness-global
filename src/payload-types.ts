@@ -354,7 +354,7 @@ export interface Product {
   gallery?:
     | {
         /**
-         * Image du produit (JPEG, PNG, WebP, GIF jusqu'à 3 Mo)
+         * Image du produit (JPEG, PNG, WebP, GIF jusqu'à 4 Mo)
          */
         image: string;
         alt: string;

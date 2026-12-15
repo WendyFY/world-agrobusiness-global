@@ -31,7 +31,7 @@ export const Blog: CollectionConfig = {
     {
       name: 'featuredImage',
       type: 'text',
-      maxLength: 5_000_000,
+      maxLength: 6_000_000,
       admin: {
         components: { Field: '@/components/Base64ImageField#Base64ImageField' },
         description: 'Image de mise en avant de l\'article',
