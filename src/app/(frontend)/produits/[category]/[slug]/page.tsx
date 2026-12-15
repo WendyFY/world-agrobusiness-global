@@ -44,14 +44,14 @@ export default async function ProductPage({ params }: ProductPageProps) {
   const originalPrice = typeof product.price === 'number' ? product.price : null
   const price = promotionalPrice ?? originalPrice
   const firstImage = product.gallery?.[0]
-  const firstMedia = firstImage && typeof firstImage.image === 'object' && firstImage.image !== null ? firstImage.image : null
+  const firstImageUrl = typeof firstImage?.image === 'string' && firstImage.image ? firstImage.image : null
 
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Product',
     name: product.name,
     description: product.description ?? undefined,
-    image: firstMedia?.url ? [firstMedia.url] : undefined,
+    image: firstImageUrl ? [firstImageUrl] : undefined,
     brand: { '@type': 'Brand', name: settings.companyName },
     offers: price
       ? {

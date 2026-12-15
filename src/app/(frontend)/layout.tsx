@@ -35,7 +35,7 @@ export const metadata: Metadata = {
 export default async function FrontendLayout({ children }: { children: ReactNode }) {
   const [pages, settings, categories] = await Promise.all([getPages(), getSiteSettings(), getProductCategories()])
   const navigation = pages.filter((page) => page.showInNavigation && page.slug !== 'accueil')
-  const logo = typeof settings.logo === 'object' && settings.logo !== null ? settings.logo : null
+  const logo = typeof settings.logo === 'string' && settings.logo ? settings.logo : null
   const localBusinessJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'LocalBusiness',
@@ -50,7 +50,7 @@ export default async function FrontendLayout({ children }: { children: ReactNode
       addressLocality: 'Yaoundé',
       addressCountry: 'CM',
     },
-    image: logo?.url ?? undefined,
+    image: logo ?? undefined,
   }
   return (
     <html lang="fr">

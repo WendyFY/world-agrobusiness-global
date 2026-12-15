@@ -15,11 +15,12 @@ export const ContentBlocks: Block[] = [
       { name: 'eyebrow', type: 'text', required: true },
       { name: 'heading', type: 'text', required: true },
       { name: 'lead', type: 'textarea' },
-      { 
-        name: 'image', 
-        type: 'upload', 
-        relationTo: 'media',
+      {
+        name: 'image',
+        type: 'text',
+        maxLength: 5_000_000,
         admin: {
+          components: { Field: '@/components/Base64ImageField#Base64ImageField' },
           description: 'Image de la bannière',
         },
       },
@@ -95,12 +96,13 @@ export const ContentBlocks: Block[] = [
     slug: 'image',
     labels: { singular: 'Image', plural: 'Images' },
     fields: [
-      { 
-        name: 'image', 
-        type: 'upload', 
-        relationTo: 'media', 
+      {
+        name: 'image',
+        type: 'text',
         required: true,
+        maxLength: 5_000_000,
         admin: {
+          components: { Field: '@/components/Base64ImageField#Base64ImageField' },
           description: 'Image à afficher',
         },
       },

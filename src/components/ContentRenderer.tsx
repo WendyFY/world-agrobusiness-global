@@ -1,6 +1,6 @@
 import Link from 'next/link'
-import Image from 'next/image'
 import { Fragment } from 'react'
+import { CmsImage } from './CmsImage'
 import type { ContentBlock, SiteSettings } from '@/lib/types'
 import { ProductGrid } from './ProductGrid'
 import { PromotionsCarousel } from './PromotionsCarousel'
@@ -15,7 +15,7 @@ export function ContentRenderer({ blocks, settings, promotionalProducts }: Conte
     {blocks.map((block, index) => {
       const key = block.id ?? `${block.blockType}-${index}`
       if (block.blockType === 'hero') {
-        const imageUrl = typeof block.image === 'object' && block.image !== null ? block.image.url : null
+        const imageUrl = typeof block.image === 'string' && block.image ? block.image : null
         return (
           <Fragment key={key}>
             <section className="hero-banner" style={imageUrl ? { backgroundImage: `linear-gradient(115deg, rgba(13,51,35,.92) 0%, rgba(20,83,45,.78) 55%, rgba(28,107,58,.55) 100%), url(${imageUrl})` } : undefined}>
@@ -73,9 +73,9 @@ export function ContentRenderer({ blocks, settings, promotionalProducts }: Conte
         </section>
       }
       if (block.blockType === 'image') {
-        const imageUrl = typeof block.image === 'object' && block.image !== null ? block.image.url : null
+        const imageUrl = typeof block.image === 'string' && block.image ? block.image : null
         if (imageUrl) {
-          return <figure className="page-image" key={key}><Image src={imageUrl} alt={block.alt ?? ''} width={block.image && typeof block.image === 'object' && block.image !== null ? block.image.width ?? 1200 : 1200} height={block.image && typeof block.image === 'object' && block.image !== null ? block.image.height ?? 700 : 700} />{block.caption ? <figcaption>{block.caption}</figcaption> : null}</figure>
+          return <figure className="page-image" key={key}><CmsImage src={imageUrl} alt={block.alt ?? ''} width={1200} height={700} />{block.caption ? <figcaption>{block.caption}</figcaption> : null}</figure>
         }
         return null
       }

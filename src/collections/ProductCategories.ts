@@ -14,11 +14,12 @@ export const ProductCategories: CollectionConfig = {
     { name: 'name', type: 'text', required: true },
     { name: 'slug', type: 'text', required: true, unique: true, index: true },
     { name: 'description', type: 'textarea' },
-    { 
-      name: 'image', 
-      type: 'upload', 
-      relationTo: 'media',
+    {
+      name: 'image',
+      type: 'text',
+      maxLength: 5_000_000,
       admin: {
+        components: { Field: '@/components/Base64ImageField#Base64ImageField' },
         description: 'Image de la catégorie',
       },
     },

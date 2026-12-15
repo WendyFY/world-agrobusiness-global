@@ -470,7 +470,7 @@ export const pageSeeds: PageSeed[] = [
       },
       {
         blockType: "image",
-        image: 0,
+        image: "",
         alt: "Système d’irrigation goutte à goutte dans un champ",
       },
       {

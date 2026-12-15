@@ -19,9 +19,8 @@ export default async function HomePage() {
 
   const slides: HeroSlide[] = []
   if (heroBlock && heroBlock.blockType === 'hero') {
-    const heroImage = typeof heroBlock.image === 'object' && heroBlock.image !== null ? heroBlock.image : null
     slides.push({
-      image: heroImage?.url ?? null,
+      image: typeof heroBlock.image === 'string' && heroBlock.image ? heroBlock.image : null,
       badge: heroBlock.eyebrow ?? undefined,
       title: heroBlock.heading,
       subtitle: heroBlock.lead ?? undefined,
@@ -29,20 +28,17 @@ export default async function HomePage() {
       ctaLabel: 'Découvrir le catalogue',
     })
   }
-  categories
-    .filter((category) => typeof category.image === 'object' && category.image !== null && category.image.url)
-    .slice(0, 3)
-    .forEach((category) => {
-      const image = category.image as { url: string }
-      slides.push({
-        image: image.url,
-        badge: 'Catégorie',
-        title: category.name,
-        subtitle: category.description ?? undefined,
-        href: `/produits/${category.slug}`,
-        ctaLabel: 'Voir la catégorie',
-      })
+  categories.slice(0, 3).forEach((category) => {
+    if (typeof category.image !== 'string' || !category.image) return
+    slides.push({
+      image: category.image,
+      badge: 'Catégorie',
+      title: category.name,
+      subtitle: category.description ?? undefined,
+      href: `/produits/${category.slug}`,
+      ctaLabel: 'Voir la catégorie',
     })
+  })
   if (slides.length === 0) {
     slides.push({
       title: 'Faire grandir vos projets, durablement.',

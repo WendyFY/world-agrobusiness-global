@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import Image from 'next/image'
+import { CmsImage } from '@/components/CmsImage'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { getBlogPostBySlug } from '@/lib/data/blog'
@@ -21,7 +21,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
   if (!post) notFound()
 
   const category = typeof post.category === 'object' && post.category !== null ? post.category : null
-  const featuredImage = typeof post.featuredImage === 'object' && post.featuredImage !== null ? post.featuredImage : null
+  const featuredImage = typeof post.featuredImage === 'string' && post.featuredImage ? post.featuredImage : null
   const date = post.publishedAt ? new Date(post.publishedAt).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) : ''
   const paragraphs = post.content.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean)
   const whatsappNumber = settings.whatsapp.replace(/\D/g, '')
@@ -40,9 +40,9 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
 
       <article className="content-wrap blog-article">
         {post.excerpt ? <p className="blog-article-excerpt">{post.excerpt}</p> : null}
-        {featuredImage?.url ? (
+        {featuredImage ? (
           <figure className="page-image">
-            <Image src={featuredImage.url} alt={featuredImage.alt || post.title} width={featuredImage.width ?? 1200} height={featuredImage.height ?? 700} />
+            <CmsImage src={featuredImage} alt={post.title} width={1200} height={700} />
           </figure>
         ) : null}
         <div className="section-copy">

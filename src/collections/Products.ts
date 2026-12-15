@@ -51,12 +51,13 @@ export const Products: CollectionConfig = {
       type: 'array',
       labels: { singular: 'Image', plural: 'Images' },
       fields: [
-        { 
-          name: 'image', 
-          type: 'upload', 
-          relationTo: 'media', 
+        {
+          name: 'image',
+          type: 'text',
           required: true,
+          maxLength: 5_000_000,
           admin: {
+            components: { Field: '@/components/Base64ImageField#Base64ImageField' },
             description: 'Image du produit (JPEG, PNG, WebP, GIF jusqu\'à 3 Mo)',
           },
         },
