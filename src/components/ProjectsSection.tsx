@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import Image from 'next/image'
+import { CmsImage } from './CmsImage'
 import { getProjects } from '@/lib/data/projects'
 import { MapPin, Users } from 'lucide-react'
 
@@ -21,12 +21,12 @@ export async function ProjectsSection({ eyebrow, heading, intro }: ProjectsSecti
       <div className="projects-grid">
         {projects.slice(0, 6).map((project) => {
           const firstImage = project.gallery?.[0]
-          const media = firstImage && typeof firstImage.image === 'object' && firstImage.image !== null ? firstImage.image : null
+          const imageUrl = typeof firstImage?.image === 'string' && firstImage.image ? firstImage.image : null
           return (
             <article className="project-card" key={project.id}>
-              {media?.url ? (
+              {imageUrl ? (
                 <div className="project-card-image">
-                  <Image src={media.url} alt={firstImage?.alt || project.title} width={media.width ?? 800} height={media.height ?? 500} />
+                  <CmsImage src={imageUrl} alt={firstImage?.alt || project.title} width={800} height={500} />
                 </div>
               ) : null}
               <div className="project-card-body">

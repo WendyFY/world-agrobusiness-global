@@ -15,11 +15,12 @@ export const SiteSettings: GlobalConfig = {
     { name: 'email', type: 'email', required: true },
     { name: 'address', type: 'textarea', required: true },
     { name: 'mapEmbedUrl', type: 'text' },
-    { 
-      name: 'logo', 
-      type: 'upload', 
-      relationTo: 'media',
+    {
+      name: 'logo',
+      type: 'text',
+      maxLength: 5_000_000,
       admin: {
+        components: { Field: '@/components/Base64ImageField#Base64ImageField' },
         description: 'Logo de l\'entreprise',
       },
     },

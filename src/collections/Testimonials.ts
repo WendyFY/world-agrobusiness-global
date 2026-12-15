@@ -20,11 +20,14 @@ export const Testimonials: CollectionConfig = {
     { name: 'role', type: 'text', label: 'Rôle / Fonction' },
     { name: 'content', type: 'textarea', required: true, label: 'Témoignage' },
     { name: 'rating', type: 'number', min: 1, max: 5, defaultValue: 5, label: 'Note (1-5)' },
-    { 
-      name: 'avatar', 
-      type: 'upload', 
-      relationTo: 'media',
+    {
+      name: 'avatar',
+      type: 'text',
+      maxLength: 5_000_000,
       label: 'Photo de l\'auteur',
+      admin: {
+        components: { Field: '@/components/Base64ImageField#Base64ImageField' },
+      },
     },
     { name: 'published', type: 'checkbox', defaultValue: true, required: true },
     { name: 'sortOrder', type: 'number', defaultValue: 0, required: true },

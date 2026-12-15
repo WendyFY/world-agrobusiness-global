@@ -6,7 +6,7 @@ type FooterProps = { pages: SitePage[]; settings: SiteSettings }
 
 export function Footer({ pages, settings }: FooterProps) {
   const whatsapp = `https://wa.me/${settings.whatsapp.replace(/\D/g, '')}`
-  const logoUrl = typeof settings.logo === 'object' && settings.logo !== null ? settings.logo.url : null
+  const logoUrl = typeof settings.logo === 'string' && settings.logo ? settings.logo : null
   return (
     <footer>
       <div className="footer-main">

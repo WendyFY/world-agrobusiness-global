@@ -15,12 +15,13 @@ export const Services: CollectionConfig = {
     { name: 'slug', type: 'text', required: true, unique: true, index: true },
     { name: 'description', type: 'textarea', required: true },
     { name: 'gallery', type: 'array', labels: { singular: 'Image', plural: 'Images' }, fields: [
-      { 
-        name: 'image', 
-        type: 'upload', 
-        relationTo: 'media', 
+      {
+        name: 'image',
+        type: 'text',
         required: true,
+        maxLength: 5_000_000,
         admin: {
+          components: { Field: '@/components/Base64ImageField#Base64ImageField' },
           description: 'Image du service',
         },
       },

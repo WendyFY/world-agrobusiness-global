@@ -4,7 +4,7 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { useCart } from '@/contexts/CartContext'
 import { Eye, MessageCircle, ShoppingCart } from 'lucide-react'
-import Image from 'next/image'
+import { CmsImage } from './CmsImage'
 import type { Product } from '@/lib/types'
 
 type ProductCardProps = {
@@ -18,7 +18,7 @@ export function ProductCard({ product, whatsapp, compact = false }: ProductCardP
   const [lightbox, setLightbox] = useState<string | null>(null)
 
   const firstImage = product.gallery?.[0]
-  const firstImageUrl = typeof firstImage?.image === 'object' && firstImage.image !== null ? firstImage.image.url : null
+  const firstImageUrl = typeof firstImage?.image === 'string' && firstImage.image ? firstImage.image : null
   const categoryName = typeof product.category === 'number' ? 'Équipement' : product.category.name
   const categorySlug = typeof product.category === 'object' && product.category !== null ? product.category.slug : null
   const productUrl = categorySlug ? `/produits/${categorySlug}/${product.slug}` : null
@@ -52,7 +52,7 @@ export function ProductCard({ product, whatsapp, compact = false }: ProductCardP
       {isOnPromotion ? <span className="mkt-card-badge">{discount > 0 ? `-${discount}%` : 'PROMO'}</span> : null}
       {firstImageUrl ? (
         <button className="mkt-card-img" type="button" onClick={() => setLightbox(firstImageUrl)} aria-label={`Agrandir l'image de ${product.name}`}>
-          <Image src={firstImageUrl} alt={firstImage?.alt ?? ''} fill sizes={compact ? '200px' : '240px'} />
+          <CmsImage src={firstImageUrl} alt={firstImage?.alt ?? ''} fill sizes={compact ? '200px' : '240px'} />
         </button>
       ) : (
         <div className="mkt-card-img-empty" />

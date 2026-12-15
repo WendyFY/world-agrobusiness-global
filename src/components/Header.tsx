@@ -38,7 +38,7 @@ export function Header({ pages, settings, categories }: HeaderProps) {
 
   const whatsappNumber = settings.whatsapp.replace(/\D/g, '')
   const whatsappHref = `https://wa.me/${whatsappNumber}`
-  const logoUrl = typeof settings.logo === 'object' && settings.logo !== null ? settings.logo.url : null
+  const logoUrl = typeof settings.logo === 'string' && settings.logo ? settings.logo : null
 
   const handleSearch = (event: FormEvent) => {
     event.preventDefault()

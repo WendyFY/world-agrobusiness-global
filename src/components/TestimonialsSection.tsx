@@ -1,6 +1,6 @@
 import { getFeaturedTestimonials } from '@/lib/data/testimonials'
 import { Star } from 'lucide-react'
-import Image from 'next/image'
+import { CmsImage } from './CmsImage'
 
 type TestimonialsSectionProps = {
   eyebrow?: string | null
@@ -19,7 +19,7 @@ export async function TestimonialsSection({ eyebrow, heading, intro }: Testimoni
       {intro ? <p>{intro}</p> : null}
       <div className="testimonials-grid">
         {testimonials.map((testimonial) => {
-          const avatar = typeof testimonial.avatar === 'object' && testimonial.avatar !== null ? testimonial.avatar : null
+          const avatar = typeof testimonial.avatar === 'string' && testimonial.avatar ? testimonial.avatar : null
           const rating = typeof testimonial.rating === 'number' ? testimonial.rating : 5
           return (
             <figure className="testimonial-card" key={testimonial.id}>
@@ -30,7 +30,7 @@ export async function TestimonialsSection({ eyebrow, heading, intro }: Testimoni
               </div>
               <blockquote>{testimonial.content}</blockquote>
               <figcaption>
-                {avatar?.url ? <Image className="testimonial-avatar" src={avatar.url} alt={testimonial.authorName} width={44} height={44} /> : null}
+                {avatar ? <CmsImage className="testimonial-avatar" src={avatar} alt={testimonial.authorName} width={44} height={44} /> : null}
                 <div>
                   <strong>{testimonial.authorName}</strong>
                   {testimonial.role || testimonial.company ? (

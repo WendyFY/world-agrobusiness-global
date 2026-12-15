@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import Image from 'next/image'
+import { CmsImage } from './CmsImage'
 import type { Blog as BlogPost } from '@/payload-types'
 
 interface BlogCardProps {
@@ -7,8 +7,7 @@ interface BlogCardProps {
 }
 
 export function BlogCard({ post }: BlogCardProps) {
-  const featuredImage = typeof post.featuredImage === 'object' && post.featuredImage !== null ? post.featuredImage : null
-  const imageUrl = featuredImage?.url ?? null
+  const imageUrl = typeof post.featuredImage === 'string' && post.featuredImage ? post.featuredImage : null
   const categoryName = typeof post.category === 'object' && post.category !== null ? post.category.name : 'Blog'
   const categorySlug = typeof post.category === 'object' && post.category !== null ? post.category.slug : 'blog'
   const date = post.publishedAt ? new Date(post.publishedAt).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) : ''
@@ -17,7 +16,7 @@ export function BlogCard({ post }: BlogCardProps) {
     <article className="blog-card">
       {imageUrl && (
         <Link href={`/blog/${post.slug}`} className="blog-card-image">
-          <Image src={imageUrl} alt={featuredImage?.alt || post.title} fill sizes="(max-width: 760px) 100vw, 33vw" />
+          <CmsImage src={imageUrl} alt={post.title} fill sizes="(max-width: 760px) 100vw, 33vw" />
         </Link>
       )}
       <div className="blog-card-content">

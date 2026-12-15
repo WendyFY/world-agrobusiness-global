@@ -68,7 +68,6 @@ export interface Config {
   blocks: {};
   collections: {
     users: User;
-    media: Media;
     pages: Page;
     'product-categories': ProductCategory;
     products: Product;
@@ -90,7 +89,6 @@ export interface Config {
   collectionsJoins: {};
   collectionsSelect: {
     users: UsersSelect<false> | UsersSelect<true>;
-    media: MediaSelect<false> | MediaSelect<true>;
     pages: PagesSelect<false> | PagesSelect<true>;
     'product-categories': ProductCategoriesSelect<false> | ProductCategoriesSelect<true>;
     products: ProductsSelect<false> | ProductsSelect<true>;
@@ -175,58 +173,6 @@ export interface User {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "media".
- */
-export interface Media {
-  id: number;
-  /**
-   * Nom du fichier source d’origine (utilisé pour la déduplication du seed).
-   */
-  sourceFile?: string | null;
-  /**
-   * Texte alternatif pour l'accessibilité
-   */
-  alt: string;
-  updatedAt: string;
-  createdAt: string;
-  url?: string | null;
-  thumbnailURL?: string | null;
-  filename?: string | null;
-  mimeType?: string | null;
-  filesize?: number | null;
-  width?: number | null;
-  height?: number | null;
-  focalX?: number | null;
-  focalY?: number | null;
-  sizes?: {
-    thumbnail?: {
-      url?: string | null;
-      width?: number | null;
-      height?: number | null;
-      mimeType?: string | null;
-      filesize?: number | null;
-      filename?: string | null;
-    };
-    card?: {
-      url?: string | null;
-      width?: number | null;
-      height?: number | null;
-      mimeType?: string | null;
-      filesize?: number | null;
-      filename?: string | null;
-    };
-    tablet?: {
-      url?: string | null;
-      width?: number | null;
-      height?: number | null;
-      mimeType?: string | null;
-      filesize?: number | null;
-      filename?: string | null;
-    };
-  };
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "pages".
  */
 export interface Page {
@@ -244,7 +190,7 @@ export interface Page {
         /**
          * Image de la bannière
          */
-        image?: (number | null) | Media;
+        image?: string | null;
         alt?: string | null;
         id?: string | null;
         blockName?: string | null;
@@ -333,7 +279,7 @@ export interface Page {
         /**
          * Image à afficher
          */
-        image: number | Media;
+        image: string;
         alt: string;
         caption?: string | null;
         id?: string | null;
@@ -369,7 +315,7 @@ export interface ProductCategory {
   /**
    * Image de la catégorie
    */
-  image?: (number | null) | Media;
+  image?: string | null;
   sortOrder: number;
   published: boolean;
   updatedAt: string;
@@ -410,7 +356,7 @@ export interface Product {
         /**
          * Image du produit (JPEG, PNG, WebP, GIF jusqu'à 3 Mo)
          */
-        image: number | Media;
+        image: string;
         alt: string;
         id?: string | null;
       }[]
@@ -435,7 +381,7 @@ export interface Service {
         /**
          * Image du service
          */
-        image: number | Media;
+        image: string;
         alt: string;
         id?: string | null;
       }[]
@@ -485,7 +431,7 @@ export interface Blog {
   /**
    * Image de mise en avant de l'article
    */
-  featuredImage?: (number | null) | Media;
+  featuredImage?: string | null;
   /**
    * Nom de l'auteur
    */
@@ -510,7 +456,7 @@ export interface Testimonial {
   role?: string | null;
   content: string;
   rating?: number | null;
-  avatar?: (number | null) | Media;
+  avatar?: string | null;
   published: boolean;
   sortOrder: number;
   updatedAt: string;
@@ -542,7 +488,7 @@ export interface Project {
   content?: string | null;
   gallery?:
     | {
-        image: number | Media;
+        image: string;
         alt: string;
         id?: string | null;
       }[]
@@ -689,10 +635,6 @@ export interface PayloadLockedDocument {
         value: number | User;
       } | null)
     | ({
-        relationTo: 'media';
-        value: number | Media;
-      } | null)
-    | ({
         relationTo: 'pages';
         value: number | Page;
       } | null)
@@ -807,59 +749,6 @@ export interface UsersSelect<T extends boolean = true> {
         id?: T;
         createdAt?: T;
         expiresAt?: T;
-      };
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "media_select".
- */
-export interface MediaSelect<T extends boolean = true> {
-  sourceFile?: T;
-  alt?: T;
-  updatedAt?: T;
-  createdAt?: T;
-  url?: T;
-  thumbnailURL?: T;
-  filename?: T;
-  mimeType?: T;
-  filesize?: T;
-  width?: T;
-  height?: T;
-  focalX?: T;
-  focalY?: T;
-  sizes?:
-    | T
-    | {
-        thumbnail?:
-          | T
-          | {
-              url?: T;
-              width?: T;
-              height?: T;
-              mimeType?: T;
-              filesize?: T;
-              filename?: T;
-            };
-        card?:
-          | T
-          | {
-              url?: T;
-              width?: T;
-              height?: T;
-              mimeType?: T;
-              filesize?: T;
-              filename?: T;
-            };
-        tablet?:
-          | T
-          | {
-              url?: T;
-              width?: T;
-              height?: T;
-              mimeType?: T;
-              filesize?: T;
-              filename?: T;
-            };
       };
 }
 /**
@@ -1277,7 +1166,7 @@ export interface SiteSetting {
   /**
    * Logo de l'entreprise
    */
-  logo?: (number | null) | Media;
+  logo?: string | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }

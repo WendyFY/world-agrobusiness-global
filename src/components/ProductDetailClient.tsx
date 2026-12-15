@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useCart } from '@/contexts/CartContext'
 import { Plus, MessageCircle } from 'lucide-react'
-import Image from 'next/image'
+import { CmsImage } from './CmsImage'
 import { trackEvent } from '@/lib/analytics'
 import type { Product } from '@/lib/types'
 
@@ -22,8 +22,8 @@ export function ProductDetailClient({ product, categorySlug, categoryName, whats
 
   const gallery = (product.gallery ?? [])
     .map((item) => {
-      const media = typeof item.image === 'object' && item.image !== null ? item.image : null
-      return media?.url ? { url: media.url, alt: item.alt || media.alt || product.name } : null
+      if (typeof item.image !== 'string' || !item.image) return null
+      return { url: item.image, alt: item.alt || product.name }
     })
     .filter((item): item is { url: string; alt: string } => item !== null)
 
@@ -68,7 +68,7 @@ export function ProductDetailClient({ product, categorySlug, categoryName, whats
         {gallery.length > 0 ? (
           <>
             <button className="product-detail-main" type="button" onClick={() => setLightbox(gallery[activeImageIndex].url)}>
-              <Image src={gallery[activeImageIndex].url} alt={gallery[activeImageIndex].alt} fill sizes="(max-width: 960px) 100vw, 50vw" priority />
+              <CmsImage src={gallery[activeImageIndex].url} alt={gallery[activeImageIndex].alt} fill sizes="(max-width: 960px) 100vw, 50vw" priority />
             </button>
             {gallery.length > 1 ? (
               <div className="product-detail-thumbs">
