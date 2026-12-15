@@ -19,7 +19,7 @@ export const Services: CollectionConfig = {
         name: 'image',
         type: 'text',
         required: true,
-        maxLength: 5_000_000,
+        maxLength: 6_000_000,
         admin: {
           components: { Field: '@/components/Base64ImageField#Base64ImageField' },
           description: 'Image du service',

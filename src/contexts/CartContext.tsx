@@ -40,9 +40,14 @@ function saveCartToStorage(items: CartItem[]): void {
 }
 
 export function CartProvider({ children }: { children: React.ReactNode }) {
-  const [items, setItems] = useState<CartItem[]>(loadCartFromStorage)
-  const [appliedPromo, setAppliedPromo] = useState<AppliedPromo | null>(loadPromoFromStorage)
+  const [items, setItems] = useState<CartItem[]>([])
+  const [appliedPromo, setAppliedPromo] = useState<AppliedPromo | null>(null)
   const [isOpen, setIsOpen] = useState(false)
+
+  useEffect(() => {
+    setItems(loadCartFromStorage())
+    setAppliedPromo(loadPromoFromStorage())
+  }, [])
 
   const totals = computeCartTotals(items, appliedPromo)
   const cart: CartState = {

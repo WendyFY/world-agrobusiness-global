@@ -1,6 +1,6 @@
-import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 import { getPayload } from 'payload'
+import sharp from 'sharp'
 import config from '@payload-config'
 import { pageSeeds, productCategorySeeds, productSeeds, serviceSeeds } from './data'
 
@@ -8,23 +8,14 @@ const assetDirectory = path.resolve(process.cwd(), 'assets')
 
 type Payload = Awaited<ReturnType<typeof getPayload>>
 
-const mimeTypes: Record<string, string> = {
-  '.png': 'image/png',
-  '.webp': 'image/webp',
-  '.gif': 'image/gif',
-  '.jpg': 'image/jpeg',
-  '.jpeg': 'image/jpeg',
-}
-
-function mimeTypeFor(filename: string): string {
-  const extension = path.extname(filename).toLowerCase()
-  return mimeTypes[extension] ?? 'image/jpeg'
-}
-
 async function imageToBase64(filename: string): Promise<string> {
   const filePath = path.join(assetDirectory, filename)
-  const data = await readFile(filePath)
-  return `data:${mimeTypeFor(filename)};base64,${data.toString('base64')}`
+  const buffer = await sharp(filePath)
+    .rotate()
+    .resize({ width: 1600, height: 1600, fit: 'inside', withoutEnlargement: true })
+    .webp({ quality: 82 })
+    .toBuffer()
+  return `data:image/webp;base64,${buffer.toString('base64')}`
 }
 
 async function upsertPage(payload: Payload, seed: (typeof pageSeeds)[number]): Promise<void> {
